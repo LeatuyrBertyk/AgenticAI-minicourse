@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 03: Bash, tài liệu giải thích tương tác</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root{
+  --bg0:#ffffff; --bg1:#f7f7f7; --bg2:#edebe9; --bg3:#d4cdc5; --bg4:#c5bdb3;
+  --fg:#1e3932; --red:#c8102e; --orange:#d97917; --yellow:#f2a900;
+  --green:#00704a; --green-dark:#006241; --brown:#6f4e37; --brown-light:#8b7355;
+  --grey:#666666; --green-soft:#e6f1ec; --yellow-soft:#fdf1d0; --red-soft:#fbe4e8;
+  --font:'Be Vietnam Pro','Segoe UI','Helvetica Neue',Arial,sans-serif;
+  --head:'Lora',Georgia,'Times New Roman',serif;
+  --mono:'JetBrains Mono','SF Mono',Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{font-size:18px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg1);color:var(--fg);font-family:var(--font);line-height:1.6;font-size:1rem}
+h1,h2,h3,h4{font-family:var(--head)}
+.ic{width:1.05em;height:1.05em;vertical-align:-.16em;flex:none;display:inline-block}
+.node .ico .ic{width:1.4rem;height:1.4rem;color:var(--green-dark)}
+.slot .ic{width:1.15rem;height:1.15rem;vertical-align:-.2em;margin-bottom:.1rem}
+code,pre,.mono{font-family:var(--mono)}
+code{background:var(--bg2);padding:.05em .35em;border-radius:6px;font-size:.88em}
+header.hero{background:var(--green-dark);color:#fff;padding:2.2rem 1.5rem 2.6rem}
+.wrap{max-width:1180px;margin:0 auto}
+.hero .kicker{font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;color:#cfe8dc;font-weight:600}
+.hero h1{font-size:2.6rem;line-height:1.2;margin:.3rem 0 .6rem}
+.hero p{font-size:1.15rem;max-width:46em;margin:.3rem 0;color:#eaf5ef}
+.hero code{background:rgba(255,255,255,.2);color:#fff}
+.chips{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.2rem}
+.chip{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:14px;padding:.5rem 1rem;font-weight:600;font-size:1rem}
+.chip b{font-size:1.5rem;display:block;line-height:1.1}
+nav{position:sticky;top:0;z-index:20;background:var(--bg0);border-bottom:2px solid var(--bg3)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .25rem;padding:.45rem 1rem}
+nav a{white-space:nowrap;color:var(--fg);text-decoration:none;font-weight:600;font-size:.84rem;padding:.34rem .62rem;border-radius:8px;transition:background .15s,color .15s}
+nav a:hover,nav a.on{background:var(--green);color:#fff}
+@media(max-width:640px){nav{position:static}}
+section{padding:2.6rem 1.5rem 1rem;scroll-margin-top:3.5rem}
+section h2{font-size:2rem;line-height:1.25;margin:0 0 .4rem;color:var(--green-dark)}
+section h2 .n{display:inline-block;background:var(--green);color:#fff;border-radius:50%;width:2.2rem;height:2.2rem;text-align:center;line-height:2.2rem;font-size:1.1rem;margin-right:.6rem;vertical-align:middle}
+.lead{font-size:1.15rem;color:var(--brown);margin:.2rem 0 1.2rem;max-width:52em}
+.card{background:var(--bg0);border:2px solid var(--bg3);border-radius:18px;padding:1.2rem 1.4rem;margin:1rem 0}
+.card h3{margin:.1rem 0 .6rem;font-size:1.3rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}html{font-size:16px}}
+button{font:inherit;font-weight:600;cursor:pointer;border:2px solid var(--green);background:var(--bg0);color:var(--green);border-radius:12px;padding:.45rem 1rem;transition:.15s}
+button:hover:not(:disabled){background:var(--green-soft)}
+button.primary{background:var(--green);color:#fff}
+button.primary:hover:not(:disabled){background:var(--green-dark)}
+button.danger{border-color:var(--red);color:var(--red)}
+button.danger:hover:not(:disabled){background:var(--red-soft)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.sel,button.sel:hover:not(:disabled){background:var(--green);color:#fff}
+button.sel:hover:not(:disabled){background:var(--green-dark)}
+button.sel .tag.real{background:#fff;color:var(--green-dark)}
+button.sel code,.sel code{background:rgba(255,255,255,.22);color:#fff}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.note{background:var(--yellow-soft);border-left:6px solid var(--yellow);border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-size:.95rem}
+.note.ok{background:var(--green-soft);border-color:var(--green)}
+.note.bad{background:var(--red-soft);border-color:var(--red)}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;padding:.1rem .55rem;border-radius:20px;background:var(--bg2);color:var(--brown);vertical-align:middle}
+.tag.real{background:var(--green);color:#fff}
+.tag.sim{background:var(--yellow);color:#3a2b00}
+
+/* Architecture */
+.arch{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem;align-items:stretch;margin:1rem 0}
+.node{background:var(--bg0);border:3px solid var(--bg3);border-radius:16px;padding:.7rem .6rem;text-align:center;cursor:pointer;position:relative;font-weight:600;font-size:.95rem;transition:.15s}
+.node small{display:block;font-weight:400;color:var(--grey);font-family:var(--mono);font-size:.72rem;margin-top:.2rem}
+.node:hover{border-color:var(--green)}
+.node.on{border-color:var(--green);background:var(--green-soft);box-shadow:0 4px 0 var(--green)}
+.node .ico{font-size:1.6rem;display:block}
+.node.dim{opacity:.5;border-style:dashed}
+.arch .arrow{display:none}
+.archrow2{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem}
+.flowline{grid-column:1/-1;text-align:center;color:var(--grey);font-size:.9rem;margin:.1rem 0}
+#archDetail{min-height:7rem}
+#archDetail h4{margin:0 0 .3rem;font-size:1.2rem;color:var(--green-dark)}
+@media(max-width:900px){.arch,.archrow2{grid-template-columns:1fr 1fr}}
+
+/* Simulator */
+.stepper{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:.8rem 0}
+.timeline{display:flex;gap:.4rem;margin:.8rem 0;flex-wrap:wrap}
+.tl{flex:1 1 170px;min-width:170px;overflow-wrap:anywhere;border:3px solid var(--bg3);background:var(--bg0);border-radius:14px;padding:.5rem .7rem;font-size:.85rem;cursor:pointer}
+.tl b{display:block;font-family:var(--mono);font-size:.85rem}
+.tl.done{border-color:var(--green);background:var(--green-soft)}
+.tl.cur{border-color:var(--orange);background:var(--yellow-soft);box-shadow:0 4px 0 var(--orange)}
+.badge{display:inline-block;padding:.2rem .9rem;border-radius:20px;font-weight:700;font-size:1rem;color:#fff;background:var(--grey)}
+.badge.ready{background:var(--grey)}.badge.model{background:var(--orange)}.badge.done{background:var(--green)}.badge.err{background:var(--red)}
+.counters{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:.7rem 0}
+.counter{background:var(--bg1);border:2px solid var(--bg3);border-radius:12px;padding:.4rem .5rem;text-align:center;font-size:.78rem;line-height:1.25;color:var(--grey)}
+.counter b{display:block;font-size:1.8rem;color:var(--fg);line-height:1.1}
+.counter.hl{border-color:var(--green);background:var(--green-soft)}
+.counter.zero b{color:var(--red)}
+.chat{display:flex;flex-direction:column;gap:.5rem;margin:.5rem 0}
+.msg{padding:.6rem .9rem;border-radius:14px;max-width:92%;font-size:.95rem;white-space:pre-wrap}
+.msg.u{background:var(--green);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg.a{background:var(--bg2);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.pending{opacity:.55;font-style:italic}
+pre{background:var(--bg2);border-radius:12px;padding:.7rem .9rem;overflow:auto;font-size:.8rem;line-height:1.5;margin:.4rem 0;white-space:pre-wrap;word-break:break-word}
+.evlog{font-family:var(--mono);font-size:.8rem}
+.ev{display:flex;gap:.6rem;padding:.3rem .5rem;border-bottom:1px solid var(--bg2);align-items:baseline}
+.ev:last-child{border:0}
+.ev .s{background:var(--green);color:#fff;border-radius:6px;padding:0 .4rem;font-weight:600}
+.ev.new{background:var(--yellow-soft)}
+details{margin:.4rem 0}
+summary{cursor:pointer;font-weight:600;padding:.2rem 0}
+.empty{color:var(--red);font-weight:700}
+.panelhead{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.invisible-hint{color:var(--grey);font-size:.9rem}
+
+/* context bar */
+.stack{display:flex;height:3.2rem;border-radius:12px;overflow:hidden;border:2px solid var(--bg3);margin:.6rem 0}
+.stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:.8rem;transition:width .3s;overflow:hidden;white-space:nowrap}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.9rem}
+.legend i{display:inline-block;width:1rem;height:1rem;border-radius:4px;margin-right:.35rem;vertical-align:-2px}
+.sp{background:var(--green)}.cp{background:var(--orange)}.um{background:var(--brown)}.hs{background:var(--brown-light)}
+.hl-base{background:#cfe8dc}.hl-cap{background:#fbe2bf}
+.prompt-view{font-family:var(--mono);font-size:.82rem;white-space:pre-wrap;background:var(--bg0);border:2px solid var(--bg3);border-radius:12px;padding:.8rem 1rem;line-height:1.55}
+
+/* history */
+.hist{display:flex;gap:.3rem;flex-wrap:wrap;margin:.6rem 0;min-height:3rem}
+.hm{border-radius:10px;padding:.25rem .6rem;font-size:.8rem;font-weight:600;color:#fff}
+.hm.s{background:var(--green)}.hm.u{background:var(--brown)}.hm.a{background:var(--brown-light)}
+.hm.gone{background:var(--red-soft);color:var(--red);text-decoration:line-through;border:2px dashed var(--red)}
+.bars{display:flex;align-items:flex-end;gap:.5rem;height:150px;margin:.6rem 0;border-bottom:3px solid var(--bg3);padding:0 .3rem}
+.bar{flex:1;background:var(--green);border-radius:8px 8px 0 0;position:relative;min-width:30px;transition:height .3s;max-width:90px}
+.bar span{position:absolute;top:-1.4rem;left:0;right:0;text-align:center;font-size:.8rem;font-weight:700;color:var(--fg)}
+.bar em{position:absolute;bottom:-1.5rem;left:0;right:0;text-align:center;font-size:.75rem;font-style:normal;color:var(--grey)}
+.bar.fail{background:var(--red)}
+
+/* loop */
+.slots{display:grid;grid-template-columns:repeat(8,1fr);gap:.4rem;margin:.8rem 0}
+.slot{border:3px solid var(--bg3);border-radius:12px;padding:.4rem .2rem;text-align:center;font-size:.8rem;background:var(--bg0);min-height:4.2rem}
+.slot b{display:block;font-size:1.1rem}
+.slot.m{border-color:var(--green);background:var(--green-soft)}
+.slot.t{border-color:var(--brown-light);background:var(--bg2)}
+.slot.cut{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+input[type=range]{width:100%;accent-color:var(--green);height:2rem}
+.switch{display:inline-flex;border:2px solid var(--green);border-radius:12px;overflow:hidden}
+.switch button{border:0;border-radius:0}
+
+/* trace */
+.jl{font-family:var(--mono);font-size:.78rem;background:var(--bg0);border:2px solid var(--bg3);border-radius:12px;padding:.5rem .8rem;margin:.4rem 0;cursor:pointer;word-break:break-all;line-height:1.55}
+.jl:hover{border-color:var(--green)}
+.jl.on{border-color:var(--green);background:var(--green-soft)}
+.jl .k{color:var(--green-dark);font-weight:600}
+.jl .t{color:var(--red);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border-bottom:2px solid var(--bg2);padding:.5rem .6rem;text-align:left;vertical-align:top}
+th{color:var(--green-dark);background:var(--bg1)}
+.toggle{display:flex;align-items:center;gap:.6rem;font-weight:600;cursor:pointer;margin:.3rem 0}
+.toggle input{width:1.3rem;height:1.3rem;accent-color:var(--green)}
+.chatinput{display:flex;gap:.5rem;margin-top:.6rem}
+.chatinput input{flex:1;font:inherit;padding:.6rem .9rem;border-radius:12px;border:2px solid var(--bg3);background:var(--bg0)}
+.chatinput input:disabled{background:var(--bg2);cursor:not-allowed}
+footer{padding:2rem 1.5rem 3rem;color:var(--grey);font-size:.9rem}
+
+/* Stage 03 additions */
+.node.new{border-color:var(--orange)}
+.node .newb{position:absolute;top:-.65rem;right:.5rem;background:var(--orange);color:#fff;font-size:.7rem;padding:0 .55rem;border-radius:10px;font-family:var(--font);font-weight:700}
+.slots.nine{grid-template-columns:repeat(9,1fr)}
+@media(max-width:900px){.slots,.slots.nine{grid-template-columns:repeat(3,1fr)}}
+.tag.yes{background:var(--green);color:#fff}
+.tag.no{background:var(--red);color:#fff}
+.cell{border:2px solid var(--bg3);border-radius:12px;padding:.55rem .75rem;font-size:.88rem;background:var(--bg0)}
+.cell.okc{border-color:var(--green);background:var(--green-soft)}
+.cell.blk{border-color:var(--red);background:var(--red-soft)}
+.cell.warn{border-color:var(--orange);background:var(--yellow-soft)}
+.cell b{display:block;font-size:.8rem;color:var(--grey);margin-bottom:.15rem}
+.meter{height:1.7rem;border:2px solid var(--bg3);border-radius:10px;position:relative;background:var(--bg0);overflow:hidden;margin:.5rem 0}
+.meter i{display:block;height:100%;background:var(--green);transition:width .2s}
+.meter i.over{background:var(--red)}
+.meter .mark{position:absolute;top:0;bottom:0;width:3px;background:var(--red)}
+.pick{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.pick button{font-size:.85rem;padding:.3rem .7rem;font-family:var(--mono);font-weight:500}
+.pick.plain button{font-family:var(--font);font-weight:600}
+.frame{border:2px solid var(--bg3);border-radius:12px;padding:.5rem .8rem;margin:.4rem 0;background:var(--bg0);font-size:.88rem}
+.frame .fh{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:.2rem}
+.badge.sm{font-size:.75rem;padding:.05rem .6rem}
+.kv td:first-child{font-family:var(--mono);font-size:.85rem;white-space:nowrap}
+tr.hit td{background:var(--yellow-soft)}
+.mono-s{font-family:var(--mono);font-size:.82rem}
+.stack div.sys{background:var(--green)}
+.stack div.usr{background:var(--brown)}
+.stack div.arg{background:var(--orange)}
+.stack div.res{background:var(--red)}
+.sw-sys{background:var(--green)}.sw-usr{background:var(--brown)}.sw-arg{background:var(--orange)}.sw-res{background:var(--red)}
+.stepnote{min-height:3.2rem}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="wrap">
+  <div class="kicker">Agent Tools &amp; Skills Lab</div>
+  <h1>Stage 03: Bash</h1>
+  <p>Stage 03 bổ sung tool <code style="background:rgba(255,255,255,.18)">bash</code> vào agent của Stage 02. Agent sở hữu ba tool (<code style="background:rgba(255,255,255,.18)">read_file</code>, <code style="background:rgba(255,255,255,.18)">write_file</code>, <code style="background:rgba(255,255,255,.18)">bash</code>) và một skill (<code style="background:rgba(255,255,255,.18)">weekly-report</code>). Tool bash thực thi <code style="background:rgba(255,255,255,.18)">bash -c</code> trong thư mục workspace rồi trả về stdout, stderr và exit code; bash không phải sandbox nên không áp dụng giới hạn đường dẫn của hai file tool.</p>
+  <div class="chips">
+    <div class="chip"><b>3</b>tool</div>
+    <div class="chip"><b>1</b>skill</div>
+    <div class="chip"><b>10</b>giây timeout của bash</div>
+    <div class="chip"><b>20.000</b>ký tự tối đa cho mỗi stdout, stderr</div>
+    <div class="chip"><b>8</b>lần gọi model tối đa mỗi lượt</div>
+    <div class="chip"><b>20</b>tool call tối đa mỗi lượt</div>
+  </div>
+</div></header>
+
+<nav><div class="wrap" id="nav">
+  <a href="#s1">Kiến trúc</a><a href="#s2">Ba tool</a><a href="#s3">Một lượt</a>
+  <a href="#s4">Kết quả bash</a><a href="#s5">Giới hạn</a><a href="#s6">Context</a>
+  <a href="#s7">Vòng lặp</a><a href="#s8">So sánh tool</a><a href="#s9">Trace</a><a href="#s10">Cấu hình</a>
+</div></nav>
+
+<!-- 1 -->
+<section id="s1"><div class="wrap">
+  <h2><span class="n">1</span>Kiến trúc</h2>
+  <p class="lead">Stage 03 bổ sung <code>tools/bash.py</code>, đăng ký <code>bash</code> vào <code>TOOLS</code> trong <code>agent.py</code> và thêm hướng dẫn sử dụng bash trong <code>prompts.py</code>; các thành phần còn lại giữ nguyên từ Stage 02.</p>
+  <div class="arch" id="arch"></div>
+  <div class="card" id="archDetail"></div>
+</div></section>
+
+<!-- 2 -->
+<section id="s2"><div class="wrap">
+  <h2><span class="n">2</span>Ba tool</h2>
+  <p class="lead">Khác biệt trọng tâm giữa các tool: file tool trả mã lỗi khi vi phạm quy tắc đường dẫn, trong khi bash coi mọi lệnh hoàn tất thực thi là <code>ok: true</code> kể cả khi exit code khác 0.</p>
+  <div class="card">
+    <div class="switch" id="toolPick"></div>
+    <div class="grid2" style="margin-top:.8rem">
+      <div id="toolInfo"></div>
+      <div>
+        <h3 style="margin-top:0">Schema gửi cho model <span class="tag sim">suy luận</span></h3>
+        <pre id="toolSchema"></pre>
+        <p class="invisible-hint">Schema do <code>convert_to_openai_tool</code> sinh từ chữ ký hàm và docstring (xem <code>tool_schema()</code> trong <code>observer.py</code>). Bản trình bày ở đây là dạng rút gọn tái dựng, không phải payload chụp trực tiếp từ ứng dụng.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 3 -->
+<section id="s3"><div class="wrap">
+  <h2><span class="n">3</span>Một lượt thực thi</h2>
+  <p class="lead">Một lượt có sử dụng tool cần tối thiểu hai lần gọi model: lần đầu model yêu cầu tool, lần kế tiếp model đọc kết quả rồi đưa ra câu trả lời.</p>
+  <div class="row" id="presets"></div>
+  <div class="note" id="simNote"></div>
+  <div class="stepper">
+    <button id="bPrev"><span data-icon="skip-back"></span> Bước trước</button>
+    <button id="bNext" class="primary">Bước tiếp <span data-icon="skip-forward"></span></button>
+    <button id="bAuto"><span data-icon="play"></span> Chạy tự động</button>
+    <button id="bReset" class="danger"><span data-icon="rotate-ccw"></span> Reset</button>
+  </div>
+  <div class="timeline" id="timeline"></div>
+  <div class="note ok stepnote" id="stepNote"></div>
+  <div class="grid2">
+    <div class="card">
+      <h3><span data-icon="message-square"></span> Cột hội thoại</h3>
+      <div class="chat" id="simChat"></div>
+      <details open><summary>Các bước thực hiện (<span id="sumModel">0</span> model call, <span id="sumTool">0</span> tool call)</summary>
+        <div id="simSteps" class="invisible-hint">Chưa có bước nào.</div>
+      </details>
+    </div>
+    <div class="card">
+      <div class="panelhead"><h3><span data-icon="activity"></span> State &amp; Context</h3><span class="badge ready" id="simBadge">Sẵn sàng</span></div>
+      <div class="counters">
+        <div class="counter" id="cTurn">Lượt hội thoại<b>0</b></div>
+        <div class="counter" id="cModel">Model call<b>0</b></div>
+        <div class="counter" id="cSeq">Bước sự kiện<b>0</b></div>
+        <div class="counter" id="cTool">Tool calls<b>0</b></div>
+      </div>
+      <details open><summary>Tools được cấp <span class="tag real">dữ liệu thật</span></summary>
+        <div class="mono-s">read_file, write_file, <b style="color:var(--orange)">bash</b></div></details>
+      <details open><summary>Skills trong catalog <span class="tag real">dữ liệu thật</span></summary>
+        <div class="mono-s">weekly-report (skills/weekly-report/SKILL.md). Chỉ là metadata, chưa nạp nội dung.</div></details>
+      <details open><summary>Skill content đã vào history</summary>
+        <div class="mono-s">0. Kịch bản bash không gọi <code>read_file</code> để đọc SKILL.md.</div></details>
+      <details open><summary>Event log</summary><div class="evlog" id="simLog"></div></details>
+      <details><summary>Context gửi model (snapshot)</summary><div id="simSnap" class="invisible-hint">Chưa có event model_request.</div></details>
+    </div>
+  </div>
+</div></section>
+
+<!-- 4 -->
+<section id="s4"><div class="wrap">
+  <h2><span class="n">4</span>Kết quả của bash</h2>
+  <p class="lead">Hàm <code>_run_bash</code> thực thi lệnh và trả về cấu trúc JSON trích từ mã nguồn; với các lệnh phụ thuộc môi trường máy (như phiên bản Python), giá trị stdout mang tính <span class="tag sim">minh họa</span>.</p>
+  <div class="card">
+    <div class="pick" id="cmdPick"></div>
+    <div class="timeline" id="flow"></div>
+    <div class="grid2">
+      <div>
+        <h3 style="margin-top:0">Kết quả JSON <span class="tag real">dữ liệu thật</span></h3>
+        <pre id="resJson"></pre>
+        <div class="row"><span>Nhãn trên giao diện:</span><span class="badge" id="resBadge"></span><span>Trạng thái ToolMessage:</span><span class="badge done">success</span></div>
+        <p class="invisible-hint" id="resBadgeWhy"></p>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Các trường dữ liệu</h3>
+        <table class="kv" id="resTable"></table>
+      </div>
+    </div>
+    <div class="note ok" id="resSay"></div>
+  </div>
+</div></section>
+
+<!-- 5 -->
+<section id="s5"><div class="wrap">
+  <h2><span class="n">5</span>Giới hạn và sandbox</h2>
+  <p class="lead">Phần này phân tách các cơ chế được cài đặt trong mã nguồn với những biện pháp không được áp dụng. Tool bash thiết lập cwd, biến môi trường tối thiểu, timeout và cắt ngắn đầu ra; tool không có path sandbox, không lọc lệnh và không giới hạn tài nguyên hệ thống.</p>
+
+  <div class="card">
+    <h3>Bảng đối chiếu cơ chế</h3>
+    <table id="mechTable"></table>
+    <div class="note bad"><b>Bash không phải sandbox.</b> Lệnh shell vẫn đọc và ghi được ngoài workspace với quyền của tài khoản chạy ứng dụng. Chỉ vận hành lab trên dữ liệu giả định, không gắn thư mục cá nhân hoặc secrets vào môi trường chạy.</div>
+  </div>
+
+  <div class="card">
+    <h3>So sánh đường dẫn giữa file tool và bash</h3>
+    <p class="invisible-hint">Cột file tool phản ánh các quy tắc sandbox của <code>tools/files.py</code>; cột bash là <span class="tag sim">suy luận</span> vì quy tắc đường dẫn không áp dụng cho bash.</p>
+    <div class="pick plain" id="attPick"></div>
+    <div class="grid2">
+      <div class="cell" id="attFile"></div>
+      <div class="cell" id="attBash"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Timeout</h3>
+      <label>Thời gian thực thi lệnh: <b id="toVal">4</b> giây</label>
+      <input type="range" id="toRange" min="0" max="20" value="4">
+      <label class="toggle"><input type="checkbox" id="toEcho" checked> Lệnh in một dòng ra stdout trước khi chờ lâu</label>
+      <div class="meter" id="toMeter"><i id="toFill"></i><span class="mark" style="left:50%"></span></div>
+      <div class="note" id="toNote"></div>
+    </div>
+    <div class="card">
+      <h3>Cắt ngắn đầu ra</h3>
+      <label>Độ dài stdout của lệnh: <b id="clVal">5000</b> ký tự</label>
+      <input type="range" id="clRange" min="0" max="60000" step="500" value="5000">
+      <div class="meter" id="clMeter"><i id="clFill"></i><span class="mark" style="left:33.33%"></span></div>
+      <div class="note" id="clNote"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Biến môi trường</h3>
+    <p class="invisible-hint">Ứng dụng chạy trong môi trường của người dùng, nhưng tiến trình bash chỉ nhận 6 biến do <code>minimal_env()</code> khởi tạo.</p>
+    <div class="pick plain" id="langPick"></div>
+    <div class="grid2">
+      <div><h4 style="margin:.2rem 0">Môi trường của ứng dụng Streamlit</h4><table id="envHost"></table></div>
+      <div><h4 style="margin:.2rem 0">Môi trường tiến trình bash nhận được</h4><table class="kv" id="envSub"></table></div>
+    </div>
+    <p class="invisible-hint">Bản thân bash có thể tự bổ sung một số biến như <code>PWD</code>, <code>SHLVL</code>, <code>_</code> khi khởi chạy <span class="tag sim">suy luận</span>. Ca kiểm thử xác nhận chuỗi <code>OPENAI</code> không xuất hiện trong đầu ra của lệnh <code>env</code>.</p>
+  </div>
+</div></section>
+
+<!-- 6 -->
+<section id="s6"><div class="wrap">
+  <h2><span class="n">6</span>Context gửi cho model</h2>
+  <p class="lead">Mỗi lần gọi, model nhận system prompt, danh sách message và schema của ba tool. Kết quả bash lưu trong message role <code>tool</code> và tiếp tục nằm trong history ở các lượt sau, khiến đầu ra dung lượng lớn làm phình to mọi lần gọi model kế tiếp.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>System prompt</h3>
+      <p class="invisible-hint">System prompt ghép từ ba đoạn.</p>
+      <label class="toggle"><input type="checkbox" id="tBase" checked> <span class="legend"><i class="sp"></i></span>BASE_PROMPT: vai trò và quy tắc chung</label>
+      <label class="toggle"><input type="checkbox" id="tCap" checked> <span class="legend"><i class="cp"></i></span>CAPABILITY_PROMPT: workspace, file tool và bash</label>
+      <label class="toggle"><input type="checkbox" id="tSkill" checked> <span class="legend"><i class="hs"></i></span>SKILLS_PROMPT và catalog <code>&lt;available_skills&gt;</code></label>
+      <div class="note ok" id="ctxNote"></div>
+      <p class="mono" id="ctxNums" style="font-size:.85rem"></p>
+      <div class="prompt-view" id="promptView" style="max-height:26rem;overflow:auto"></div>
+    </div>
+    <div class="card">
+      <h3>History qua nhiều lượt sử dụng bash</h3>
+      <p class="invisible-hint">Mỗi lượt thực thi một lệnh bash; biểu đồ thể hiện tổng ký tự ở model call đầu tiên của lượt kế tiếp.</p>
+      <label>Độ dài stdout mỗi lần thực thi: <b id="hOut">300</b> ký tự</label>
+      <input type="range" id="hRange" min="0" max="30000" step="100" value="300">
+      <div class="row">
+        <button class="primary" id="hSend"><span data-icon="plus"></span> Thêm một lượt sử dụng bash</button>
+        <button id="hNew"><span data-icon="rotate-ccw"></span> Cuộc trò chuyện mới</button>
+      </div>
+      <div class="counters" style="grid-template-columns:repeat(3,1fr)">
+        <div class="counter">Số lượt<b id="hTurn">0</b></div>
+        <div class="counter hl">Số message ở lượt kế tiếp<b id="hMsgs">1</b></div>
+        <div class="counter">Số ký tự (trừ system)<b id="hChars">0</b></div>
+      </div>
+      <div class="legend"><span><i class="sw-usr"></i>user</span><span><i class="sw-arg"></i>arguments của tool call</span><span><i class="sw-res"></i>tool result</span></div>
+      <div class="stack" id="hStack"></div>
+      <div class="bars" id="hbars"></div>
+      <div class="note" id="hNote"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 7 -->
+<section id="s7"><div class="wrap">
+  <h2><span class="n">7</span>Vòng lặp và giới hạn</h2>
+  <p class="lead">Agent vận hành theo vòng lặp: gọi model, nếu model yêu cầu tool thì thực thi tool rồi gọi lại model. Hệ thống áp dụng hai giới hạn độc lập cho mỗi lượt: tối đa 8 lần gọi model và tối đa 20 tool call.</p>
+  <div class="card">
+    <div class="grid2">
+      <div><label>Số lần model liên tiếp yêu cầu tool: <b id="loopR">2</b></label><input type="range" id="loopRange" min="0" max="10" value="2"></div>
+      <div><label>Số tool call trong mỗi lần yêu cầu: <b id="loopK">1</b></label><input type="range" id="loopKRange" min="1" max="8" value="1"></div>
+    </div>
+    <div class="slots nine" id="slots"></div>
+    <div class="counters" style="grid-template-columns:repeat(4,1fr)">
+      <div class="counter" id="lcModel">Model call<b>0</b></div>
+      <div class="counter" id="lcTool">Tool call đã thực thi<b>0</b></div>
+      <div class="counter" id="lcBlock">Tool call bị chặn<b>0</b></div>
+      <div class="counter" id="lcEnd">Nguyên nhân kết thúc<b>-</b></div>
+    </div>
+    <div class="meter"><i id="lcMeter"></i></div>
+    <div class="note" id="loopNote"></div>
+    <table>
+      <tr><th>Giới hạn</th><th>Giá trị</th><th>Ý nghĩa</th></tr>
+      <tr><td><code>MODEL_CALL_LIMIT</code></td><td>8</td><td><code>ModelCallLimitMiddleware(run_limit=8, exit_behavior="end")</code>. Trước lần gọi model thứ 9, middleware kết thúc lượt bằng một AIMessage thông báo vượt giới hạn.</td></tr>
+      <tr><td><code>TOOL_CALL_LIMIT</code></td><td>20</td><td><code>ToolCallLimitMiddleware(run_limit=20)</code>. Mã nguồn lab không đặt <code>exit_behavior</code> nên sử dụng mặc định <code>"continue"</code> của thư viện: tool call vượt ngưỡng nhận ToolMessage lỗi và model tiếp tục được gọi.</td></tr>
+      <tr><td><code>RECURSION_LIMIT</code></td><td>50</td><td>Số bước đồ thị tối đa của LangGraph, không phải số tool call.</td></tr>
+      <tr><td>Timeout của bash</td><td>10 giây</td><td>Áp dụng độc lập cho từng lệnh bash, không tính gộp cho cả lượt.</td></tr>
+    </table>
+  </div>
+</div></section>
+
+<!-- 8 -->
+<section id="s8"><div class="wrap">
+  <h2><span class="n">8</span>Bash, file tool và skill</h2>
+  <p class="lead">Ba tool cùng thao tác trên workspace nhưng tuân theo các quy tắc khác nhau. Skill <code>weekly-report</code> chỉ dùng <code>read_file</code> và <code>write_file</code>; bash hoạt động độc lập và được Observer xử lý khác với <code>read_file</code> khi thống kê skill đã nạp.</p>
+
+  <div class="card">
+    <h3>So sánh ba tool</h3>
+    <table>
+      <tr><th></th><th><code>read_file</code></th><th><code>write_file</code></th><th><code>bash</code></th></tr>
+      <tr><td>Chức năng</td><td>Đọc một file UTF-8</td><td>Ghi một file UTF-8</td><td>Thực thi một lệnh <code>bash -c</code></td></tr>
+      <tr><td>Phạm vi đường dẫn</td><td>Trong workspace</td><td>Chỉ dưới <code>output/</code></td><td>Không kiểm tra</td></tr>
+      <tr><td>Giới hạn</td><td>200.000 bytes mỗi file</td><td>Không đặt giới hạn kích thước trong mã nguồn</td><td>10 giây; 20.000 ký tự mỗi luồng đầu ra</td></tr>
+      <tr><td>Khi vi phạm</td><td><code>ok: false</code> kèm <code>error.code</code></td><td><code>ok: false</code> kèm <code>error.code</code></td><td><code>ok: false</code> chỉ áp dụng cho <code>EMPTY_COMMAND</code> và <code>TIMEOUT</code></td></tr>
+      <tr><td>Tính vào "skill đã nạp"</td><td>Có, nếu đọc thành công <code>skills/&lt;tên&gt;/SKILL.md</code></td><td>Không</td><td>Không</td></tr>
+    </table>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Lựa chọn tool theo tác vụ <span class="tag sim">suy luận</span></h3>
+      <div class="pick plain" id="taskPick"></div>
+      <div class="note ok" id="taskNote"></div>
+    </div>
+    <div class="card">
+      <h3>Phân biệt đọc SKILL.md bằng <code>read_file</code> và <code>bash</code></h3>
+      <div class="switch" id="skillMode">
+        <button class="sel" data-m="0"><code>read_file</code></button>
+        <button data-m="1"><code>bash</code> với cat</button>
+      </div>
+      <pre id="skillCall"></pre>
+      <div class="counters" style="grid-template-columns:repeat(2,1fr)">
+        <div class="counter" id="skHist">Nội dung SKILL.md trong history<b>có</b></div>
+        <div class="counter" id="skInv">Skill content đã vào history (bảng)<b>1</b></div>
+      </div>
+      <div class="note" id="skillNote"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Chuỗi tool của skill weekly-report</h3>
+    <p class="invisible-hint">Trình tự thực thi theo <code>workspace/skills/weekly-report/SKILL.md</code>.</p>
+    <div class="timeline" id="skFlow"></div>
+    <div class="note" id="skFlowNote"></div>
+  </div>
+</div></section>
+
+<!-- 9 -->
+<section id="s9"><div class="wrap">
+  <h2><span class="n">9</span>Trace JSONL</h2>
+  <p class="lead">Mỗi lượt hội thoại ghi một file trong <code>traces/</code>, mỗi dòng là một event <span class="tag sim">minh họa</span> cho kịch bản exit code 1; các giá trị trong dấu <code>&lt; &gt;</code> phát sinh lúc chạy thực tế.</p>
+  <div class="grid2">
+    <div id="jls"></div>
+    <div class="card" id="jlDetail"></div>
+  </div>
+</div></section>
+
+<!-- 10 -->
+<section id="s10"><div class="wrap">
+  <h2><span class="n">10</span>Cấu hình</h2>
+  <p class="lead">Ứng dụng đọc cấu hình từ file <code>.env</code>; các biến này chỉ phục vụ ứng dụng và không được truyền sang tiến trình bash (xem mục 5).</p>
+  <div class="grid2">
+    <div class="card">
+      <label class="toggle"><input type="checkbox" id="eKey" checked> <code>OPENAI_API_KEY</code> (bắt buộc)</label>
+      <label class="toggle"><input type="checkbox" id="eModel" checked> <code>MODEL_NAME</code> (bắt buộc)</label>
+      <label class="toggle"><input type="checkbox" id="eBase"> <code>OPENAI_BASE_URL</code> (tùy chọn)</label>
+      <div class="note" id="eNote"></div>
+      <div class="chatinput"><input id="eInput" placeholder="Nhập yêu cầu gửi tới agent…"><button class="primary" id="eSend"><span data-icon="send"></span> Gửi</button></div>
+    </div>
+    <div class="card">
+      <h3>Khởi tạo model trong hàm <code>build_model()</code></h3>
+      <pre id="ePre"></pre>
+      <p class="invisible-hint">Ứng dụng không truyền <code>temperature</code> hay tham số sinh văn bản khác. API key không được ghi vào trace hay log; model cần hỗ trợ native tool calling.</p>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><div>Nguồn: <code>tools/bash.py</code>, <code>tools/files.py</code>, <code>agent.py</code>, <code>config.py</code>, <code>prompts.py</code>, <code>observer.py</code>, <code>trace.py</code>, <code>skill_catalog.py</code>, <code>README.md</code>, thư mục <code>tests/</code> và <code>workspace/</code> của project.</div><div class="legend" style="margin-top:.6rem"><span><span class="tag real">dữ liệu thật</span> trích từ mã nguồn, kiểm thử hoặc README</span><span><span class="tag sim">minh họa</span> phần mô phỏng</span><span><span class="tag sim">suy luận</span> rút ra từ mã nguồn, chưa có kiểm thử hoặc trace</span></div></div></footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const ICONS={
+  user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />',
+  monitor:'<rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" />',
+  cpu:'<path d="M12 20v2" /><path d="M12 2v2" /><path d="M17 20v2" /><path d="M17 2v2" /><path d="M2 12h2" /><path d="M2 17h2" /><path d="M2 7h2" /><path d="M20 12h2" /><path d="M20 17h2" /><path d="M20 7h2" /><path d="M7 20v2" /><path d="M7 2v2" /><rect x="4" y="4" width="16" height="16" rx="2" /><rect x="8" y="8" width="8" height="8" rx="1" />',
+  layers:'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />',
+  cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" />',
+  terminal:'<path d="M12 19h8" /><path d="m4 17 6-6-6-6" />',
+  'file-text':'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" />',
+  'book-open':'<path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />',
+  eye:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" />',
+  settings:'<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" />',
+  'message-square':'<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />',
+  activity:'<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />',
+  play:'<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />',
+  pause:'<rect x="14" y="3" width="5" height="18" rx="1" /><rect x="5" y="3" width="5" height="18" rx="1" />',
+  ban:'<circle cx="12" cy="12" r="10" /><path d="M4.929 4.929 19.07 19.071" />',
+  'rotate-ccw':'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" />',
+  'skip-back':'<path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z" /><path d="M3 20V4" />',
+  'skip-forward':'<path d="M21 4v16" /><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" />',
+  send:'<path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /><path d="M20.7 3.3 9.34 14.66" />',
+  plus:'<path d="M5 12h14" /><path d="M12 5v14" />',
+};
+const icon=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+function hydrateIcons(root=document){$$('[data-icon]',root).forEach(el=>{el.innerHTML=icon(el.dataset.icon);el.removeAttribute('data-icon')})}
+hydrateIcons();
+const fmtN=n=>n.toLocaleString('de-DE'); // 20.000
+// json.dumps(ensure_ascii=False) của Python: dấu cách sau "," và ":"
+function py(v){
+  if(v===null)return 'null'; if(typeof v==='boolean')return v?'true':'false'; if(typeof v==='number')return String(v);
+  if(typeof v==='string')return JSON.stringify(v);
+  if(Array.isArray(v))return '['+v.map(py).join(', ')+']';
+  return '{'+Object.entries(v).map(([k,x])=>JSON.stringify(k)+': '+py(x)).join(', ')+'}';
+}
+
+/* ---------- data from prompts.py, skill_catalog.py ---------- */
+const BASE=`Bạn là trợ lý trong lab "Agent Tools & Skills". Trả lời bằng tiếng Việt, ngắn gọn, rõ ràng.
+
+Quy tắc:
+- Chỉ dùng các tool được cấp trong request để thao tác dữ liệu. Nếu không có tool phù hợp, nói rõ giới hạn thay vì đoán.
+- Chỉ nói đã đọc, ghi hoặc chạy một thứ khi đã nhận tool result thành công cho đúng thao tác đó.
+- Khi tool trả lỗi, báo lỗi cho người dùng và đề xuất cách xử lý; không bịa kết quả.`;
+const CAP=`Workspace:
+- Mọi đường dẫn file đều tương đối workspace, ví dụ data/weekly_notes.md.
+- read_file đọc được file trong workspace. write_file chỉ ghi được dưới output/, ví dụ output/summary.md.
+- bash chạy lệnh ngắn với cwd là workspace, timeout 10 giây. \`python\` là Python của project.
+- Với bash, đọc exit_code, stdout, stderr trong kết quả. exit_code khác 0 là chương trình báo lỗi; timed_out=true là lệnh bị dừng. Báo đúng kết quả thực tế.`;
+const SKILLS=`Skills:
+Các skill dưới đây chứa hướng dẫn chuyên biệt. Danh sách chỉ có metadata; nội dung skill chưa được nạp.
+- Khi task khớp description của một skill, dùng read_file đọc SKILL.md tại <location> trước khi làm, rồi làm theo hướng dẫn trong đó.
+- Đường dẫn tương đối trong SKILL.md được resolve từ thư mục chứa SKILL.md. Ví dụ references/x.md của skill tại skills/abc/SKILL.md là skills/abc/references/x.md.
+- Chỉ đọc tài nguyên cần cho task. Không load skill khi task không liên quan.`;
+const DESC='Tạo báo cáo tiến độ tuần từ file ghi chú công việc trong workspace (ví dụ data/weekly_notes.md) và lưu thành file Markdown dưới output/. Dùng khi người dùng yêu cầu báo cáo tuần, tổng hợp tiến độ tuần hoặc weekly report.';
+const CATALOG=`<available_skills>
+  <skill>
+    <name>weekly-report</name>
+    <description>${DESC}</description>
+    <location>skills/weekly-report/SKILL.md</location>
+  </skill>
+</available_skills>`;
+const SKILLBLOCK=SKILLS+"\n\n"+CATALOG;
+const SYSTEM=[BASE,CAP,SKILLBLOCK].join("\n\n");
+const SKILL_META=[{name:'weekly-report',description:DESC,location:'skills/weekly-report/SKILL.md'}];
+
+/* ---------- mirror of tools/bash.py ---------- */
+const MAX_OUT=20000, TIMEOUT=10;
+function clip(t){return t.length<=MAX_OUT?[t,false]:[t.slice(0,MAX_OUT)+`\n…[đã cắt, tổng ${t.length} ký tự]`,true]}
+function runBash(p){ // p: {empty, stdout, stderr, code, timeout}
+  if(p.empty)return {ok:false,exit_code:null,stdout:'',stderr:'',timed_out:false,error:{code:'EMPTY_COMMAND',message:'Command rỗng.'}};
+  const [so,oc]=clip(p.stdout||''),[se,ec]=clip(p.stderr||'');
+  if(p.timeout)return {ok:false,exit_code:null,stdout:so,stderr:se,timed_out:true,truncated:oc||ec,error:{code:'TIMEOUT',message:`Command chạy quá ${TIMEOUT} giây, đã dừng. stdout/stderr là output một phần.`}};
+  return {ok:true,exit_code:p.code,stdout:so,stderr:se,timed_out:false,truncated:oc||ec};
+}
+function abbr(o){ // rút gọn chuỗi dài chỉ khi hiển thị
+  return JSON.parse(JSON.stringify(o,(k,v)=>typeof v==='string'&&v.length>200?v.slice(0,40)+`[hiển thị rút gọn, ${v.length} ký tự]`+v.slice(-45):v));
+}
+const PY_ERR_CMD='python -c "import sys; print(\'Lỗi thử nghiệm\', file=sys.stderr); sys.exit(1)"';
+
+/* ---------- 1. architecture ---------- */
+const NODES=[
+ {i:'user',t:'Người dùng',f:'trình duyệt',d:'Nhập prompt vào ô hội thoại. Mỗi lần gửi tương ứng một <b>lượt hội thoại</b>, ví dụ yêu cầu chạy <code>python --version</code> hoặc thực thi lệnh Python xuất lỗi ra stderr và thoát với exit code 1.'},
+ {i:'monitor',t:'Giao diện Streamlit',f:'app.py',d:'Hiển thị cột hội thoại và bảng State &amp; Context. Thực thi agent bằng <code>agent.stream(..., config={"recursion_limit": 50}, stream_mode=["updates","custom"])</code>. Mỗi tool call hiển thị kèm nhãn <b>ok</b> hoặc <b>lỗi</b> (hiển thị lỗi khi <code>result.ok</code> bằng <code>false</code>); khi arguments chỉ có khóa <code>command</code>, lệnh hiển thị theo định dạng mã bash. Lượt phát sinh ngoại lệ sẽ hoàn tác history.'},
+ {i:'cpu',t:'Agent LangChain',f:'agent.py',d:'<code>create_agent(model, tools=TOOLS, system_prompt, middleware=[…])</code> với <code>TOOLS = [read_file, write_file, bash]</code>. Hàm <code>system_prompt()</code> ghép BASE_PROMPT, CAPABILITY_PROMPT và catalog skill quét từ <code>workspace/skills</code>. Thay đổi duy nhất so với Stage 02 là bổ sung <code>bash</code> vào <code>TOOLS</code>.'},
+ {i:'layers',t:'Middleware',f:'3 middleware',d:'<b>ModelCallLimitMiddleware</b> (<code>run_limit=8</code>, <code>exit_behavior="end"</code>), <b>ToolCallLimitMiddleware</b> (<code>run_limit=20</code>) và <b>ObserverMiddleware</b> đặt cuối danh sách, sát lời gọi model và tool nhất: <code>wrap_model_call</code> phát <code>model_request</code> và <code>model_response</code>; <code>wrap_tool_call</code> phát <code>tool_started</code> và <code>tool_finished</code>. Khi tool phát sinh ngoại lệ, observer phát <code>tool_finished</code> với <code>status="exception"</code> rồi chuyển tiếp ngoại lệ.'},
+ {i:'cloud',t:'ChatOpenAI và provider',f:'build_model()',d:'<code>ChatOpenAI(model, api_key[, base_url])</code>. Endpoint cần hỗ trợ tool calling theo chuẩn OpenAI Chat Completions (<code>tools</code>, <code>tool_calls</code> và message role <code>tool</code>) để model gọi được <code>bash</code>.'},
+];
+const SIDE=[
+ {i:'terminal',t:'Tool bash',f:'tools/bash.py',nw:1,d:'<b>Bổ sung ở Stage 03.</b> Khai báo các hằng số <code>DEFAULT_TIMEOUT_SECONDS=10</code>, <code>MAX_OUTPUT_CHARS=20_000</code>, <code>SYSTEM_PATH</code>; hàm <code>minimal_env()</code> tạo môi trường tối thiểu, <code>_clip()</code> cắt ngắn đầu ra, <code>_run_bash()</code> chạy <code>subprocess.Popen(["bash","-c",command])</code> và tool <code>bash(command)</code> trả về chuỗi JSON.'},
+ {i:'file-text',t:'File tool',f:'tools/files.py',d:'Gồm <code>read_file(path)</code> và <code>write_file(path, content)</code>. Đường dẫn được phân giải (kể cả symlink) trước khi đối chiếu phạm vi workspace (đọc) hoặc <code>workspace/output</code> (ghi). Đường dẫn tuyệt đối và <code>~</code> bị từ chối; lỗi dự kiến trả về JSON <code>{"ok": false, "error": {...}}</code>.'},
+ {i:'book-open',t:'Workspace và skills',f:'workspace/, skill_catalog.py',d:'<code>paths.WORKSPACE_DIR</code> chứa <code>data/weekly_notes.md</code>, <code>skills/weekly-report/</code> và <code>output/</code>. Lần khởi chạy đầu tiên ứng dụng sao chép từ <code>fixtures/</code>; <code>reset_workspace.py</code> khôi phục dữ liệu gốc khi có marker <code>.lab-workspace</code>. <code>scan_skills()</code> chỉ đưa <code>name</code>, <code>description</code>, <code>location</code> vào system prompt.'},
+ {i:'eye',t:'Observer và trace',f:'observer.py, trace.py',d:'Observer nhận event trên luồng giao diện, đánh số sequence, đếm model call và tool call, lưu snapshot cùng message history cho 7 loại event: <code>user_submitted</code>, <code>model_request</code>, <code>model_response</code>, <code>tool_started</code>, <code>tool_finished</code>, <code>run_completed</code>, <code>run_failed</code>. TraceWriter ghi mỗi event thành một dòng JSONL trong <code>traces/</code> và không ghi API key, headers hay biến môi trường.'},
+ {i:'settings',t:'Cấu hình và prompts',f:'config.py, prompts.py',d:'<code>config.py</code> khai báo <code>MODEL_CALL_LIMIT=8</code>, <code>TOOL_CALL_LIMIT=20</code>, <code>RECURSION_LIMIT=50</code> và hàm <code>load_settings()</code> đọc <code>.env</code>. <code>prompts.py</code> bổ sung hai dòng trong CAPABILITY_PROMPT mô tả bash (cwd, timeout 10 giây, cách đọc <code>exit_code</code>, <code>stdout</code>, <code>stderr</code>, <code>timed_out</code>).'},
+];
+function renderArch(){
+  const mk=(n,idx,g)=>`<div class="node ${n.nw?'new':''}" data-g="${g}" data-i="${idx}">${n.nw?'<span class="newb">MỚI</span>':''}<span class="ico">${icon(n.i)}</span>${n.t}<small>${n.f}</small></div>`;
+  $('#arch').innerHTML=NODES.map((n,i)=>mk(n,i,'n')).join('')+'<div class="flowline">Hàng trên biểu diễn luồng xử lý chính từ người dùng đến model. Hàng dưới là các thành phần hỗ trợ.</div>'+SIDE.map((n,i)=>mk(n,i,'s')).join('');
+  $$('#arch .node').forEach(el=>el.onclick=()=>pick(el));
+  pick($('#arch .node[data-g="s"][data-i="0"]'));
+}
+function pick(el){
+  $$('#arch .node').forEach(n=>n.classList.remove('on')); el.classList.add('on');
+  const n=(el.dataset.g==='n'?NODES:SIDE)[+el.dataset.i];
+  $('#archDetail').innerHTML=`<h4>${icon(n.i)} ${n.t} <code>${n.f}</code></h4><div>${n.d}</div>`;
+}
+renderArch();
+
+/* ---------- 2. tools ---------- */
+const BASH_DOC=`Chạy một lệnh bash ngắn (bash -c) trong thư mục workspace và trả về JSON.
+
+cwd là workspace, nên dùng đường dẫn tương đối như data/tasks.csv. \`python\` là Python của project.
+Timeout 10 giây; không chạy tiến trình nền hay lệnh tương tác.
+Kết quả: {"ok": true, "exit_code": 0, "stdout": "...", "stderr": "", "timed_out": false}.
+ok=true nghĩa là lệnh đã chạy xong và có kết quả; exit_code khác 0 nghĩa là chương trình báo lỗi.
+Timeout: {"ok": false, "exit_code": null, "timed_out": true, ...} kèm output một phần nếu có.`;
+const READ_DOC=`Đọc một file văn bản UTF-8 trong workspace và trả về JSON.
+
+path là đường dẫn tương đối workspace, ví dụ: data/weekly_notes.md, output/summary.md.
+Dùng để đọc dữ liệu đầu vào, file SKILL.md của một skill và các file reference trong thư mục skill.
+Thành công: {"ok": true, "path": ..., "content": ...}. Lỗi: {"ok": false, "error": {"code": ..., "message": ...}}.`;
+const WRITE_DOC=`Ghi nội dung văn bản UTF-8 vào một file dưới output/ của workspace và trả về JSON.
+
+path là đường dẫn tương đối workspace và phải bắt đầu bằng output/, ví dụ output/summary.md.
+Tự tạo thư mục con. Ghi đè nếu file đã tồn tại.
+Thành công: {"ok": true, "path": ..., "bytes": ..., "status": "created" | "updated"}. Lỗi: {"ok": false, "error": {...}}.`;
+const TL=[
+ {n:'read_file',nw:0,sig:'read_file(path: str)',doc:READ_DOC,args:[['path','str','Đường dẫn tương đối workspace']],
+  ok:'{"ok": true, "path": "data/weekly_notes.md", "content": "..."}',
+  errs:[['INVALID_PATH','Đường dẫn rỗng'],['PATH_OUTSIDE_WORKSPACE','Đường dẫn tuyệt đối, bắt đầu bằng ~ hoặc thoát ngoài workspace (kể cả qua symlink)'],['FILE_NOT_FOUND','File không tồn tại'],['IS_A_DIRECTORY','Đường dẫn đích là thư mục'],['FILE_TOO_LARGE','Vượt quá 200.000 bytes; không đọc một phần'],['NOT_UTF8_TEXT','Không phải văn bản UTF-8']],
+  props:{path:{type:'string'}},req:['path']},
+ {n:'write_file',nw:0,sig:'write_file(path: str, content: str)',doc:WRITE_DOC,args:[['path','str','Bắt đầu bằng output/'],['content','str','Nội dung UTF-8']],
+  ok:'{"ok": true, "path": "output/summary.md", "bytes": 9, "status": "created"}',
+  errs:[['INVALID_PATH','Đường dẫn rỗng'],['PATH_OUTSIDE_WORKSPACE','Đường dẫn tuyệt đối, bắt đầu bằng ~ hoặc thoát ngoài workspace'],['PATH_OUTSIDE_OUTPUT','Không nằm dưới output/ (kể cả chính thư mục output)'],['IS_A_DIRECTORY','Đường dẫn đích là thư mục']],
+  props:{path:{type:'string'},content:{type:'string'}},req:['path','content']},
+ {n:'bash',nw:1,sig:'bash(command: str)',doc:BASH_DOC,args:[['command','str','Lệnh thực thi bằng bash -c trong workspace']],
+  ok:'{"ok": true, "exit_code": 0, "stdout": "...", "stderr": "", "timed_out": false, "truncated": false}',
+  errs:[['EMPTY_COMMAND','Lệnh rỗng hoặc chỉ chứa khoảng trắng'],['TIMEOUT','Thực thi vượt quá 10 giây, tiến trình bị dừng']],
+  props:{command:{type:'string'}},req:['command']},
+];
+let tsel=2;
+function renderTool(){
+  $('#toolPick').innerHTML=TL.map((t,i)=>`<button class="${i===tsel?'sel':''}" data-i="${i}"><code style="background:transparent">${t.n}</code>${t.nw?' <span class="tag" style="background:var(--orange);color:#fff">mới</span>':''}</button>`).join('');
+  $$('#toolPick button').forEach(b=>b.onclick=()=>{tsel=+b.dataset.i;renderTool()});
+  const t=TL[tsel];
+  $('#toolInfo').innerHTML=`<h3 style="margin-top:0"><code>${t.sig}</code> <span class="tag real">dữ liệu thật</span></h3>
+   <table class="kv"><tr><th>Tham số</th><th>Kiểu</th><th>Ý nghĩa</th></tr>${t.args.map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td></tr>`).join('')}</table>
+   <h4 style="margin:.8rem 0 .2rem">Kết quả thành công</h4><pre>${esc(t.ok)}</pre>
+   <h4 style="margin:.8rem 0 .2rem">Mã lỗi (<code>error.code</code>)</h4>
+   <table class="kv">${t.errs.map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td></tr>`).join('')}</table>
+   <details><summary>Docstring gửi cho model</summary><pre>${esc(t.doc)}</pre></details>`;
+  $('#toolSchema').textContent=JSON.stringify({name:t.n,description:t.doc.split('\n')[0]+' ...',parameters:{type:'object',properties:t.props,required:t.req}},null,2);
+}
+renderTool();
+
+/* ---------- 3. simulator ---------- */
+const SCEN=[
+ {label:'python --version',user:'Chạy python --version và cho biết kết quả.',
+  calls:[{cmd:'python --version',res:runBash({stdout:'Python 3.x.y\n',code:0})}],
+  ans:'Đã thực thi python --version: lệnh kết thúc với exit_code 0, stdout trả về Python 3.x.y. Chi tiết lệnh và kết quả đầy đủ hiển thị trong khung tool call.',
+  note:'Lệnh <code>python</code> trỏ vào môi trường <code>.venv</code> của project nhờ <code>PATH</code> trong <code>minimal_env()</code> và kết thúc thành công với <code>exit_code = 0</code>.'},
+ {label:'Lệnh exit code 1',user:'Chạy một lệnh Python in Lỗi thử nghiệm ra stderr rồi kết thúc với exit code 1. Giải thích kết quả.',
+  calls:[{cmd:PY_ERR_CMD,res:runBash({stderr:'Lỗi thử nghiệm\n',code:1})}],
+  ans:'Đã thực thi lệnh Python: chương trình xuất "Lỗi thử nghiệm" ra stderr và thoát với exit_code 1. Tool bash hoàn tất thực thi (ok: true), trong khi mã thoát 1 do chính chương trình Python trả về.',
+  note:'Khi lệnh kết thúc với <code>exit_code = 1</code>, tool vẫn trả <code>ok: true</code> để model đọc <code>stderr</code> và giải thích lỗi cho người dùng thay vì dừng đột ngột.'},
+ {label:'Lệnh vượt quá timeout',user:'Chạy lệnh sleep 30 rồi cho biết kết quả.',
+  calls:[{cmd:'sleep 30',res:runBash({timeout:1})}],
+  ans:'Lệnh sleep 30 bị dừng sau 10 giây (timed_out: true) nên không trả về exit_code. Cần sử dụng lệnh ngắn hơn hoặc chia nhỏ tác vụ.',
+  note:'Lệnh vượt quá giới hạn 10 giây bị dừng cưỡng bức và trả về <code>ok: false</code>, <code>timed_out: true</code>. Trạng thái ToolMessage vẫn là <code>success</code> nhưng giao diện gắn nhãn lỗi.'},
+ {label:'Hai lệnh trong một response',user:'Chạy python --version, sau đó chạy một lệnh Python thoát với exit code 1.',
+  calls:[{cmd:'python --version',res:runBash({stdout:'Python 3.x.y\n',code:0})},{cmd:PY_ERR_CMD,res:runBash({stderr:'Lỗi thử nghiệm\n',code:1})}],
+  ans:'Đã thực thi cả hai lệnh. Lệnh thứ nhất kết thúc với exit_code 0 và in Python 3.x.y; lệnh thứ hai thoát với exit_code 1 và xuất "Lỗi thử nghiệm" ra stderr.',
+  note:'Một model response có thể yêu cầu nhiều tool call cùng lúc, mỗi lệnh mang một <code>tool_call_id</code> riêng để ghép đúng kết quả trả về.'},
+];
+const TOOL_NAMES='read_file, write_file, bash';
+function cut(s,n=44){return s.length>n?s.slice(0,n)+'…':s}
+function mkEvents(s){
+  const E=[],n=s.calls.length;
+  E.push({t:'user_submitted',kind:'user',d:`text="${cut(s.user)}", tools=[${TOOL_NAMES}], skills=[weekly-report]`});
+  E.push({t:'model_request',kind:'req',mc:1,d:`model_call_index=1, message_count=1, tools=3`});
+  E.push({t:'model_response',kind:'resp',mc:1,tc:n,d:`tool_calls_requested=[${s.calls.map((c,i)=>`call_${i+1}:bash`).join(', ')}]`});
+  s.calls.forEach((c,i)=>{
+    E.push({t:'tool_started',kind:'ts',i,d:`tool_call_id=call_${i+1}, tool_name=bash`});
+    E.push({t:'tool_finished',kind:'tf',i,d:`tool_call_id=call_${i+1}, status=success, ok=${c.res.ok}, exit_code=${c.res.exit_code}`});
+  });
+  E.push({t:'model_request',kind:'req',mc:2,d:`model_call_index=2, message_count=${2+n}, tools=3`});
+  E.push({t:'model_response',kind:'resp',mc:2,tc:0,d:'tool_calls_requested=[]'});
+  E.push({t:'run_completed',kind:'done',d:`answer_chars=${s.ans.length}`});
+  return E;
+}
+function snapOf(s,mc){
+  const msgs=[{role:'user',content:s.user}];
+  if(mc>=2){
+    msgs.push({role:'assistant',content:'',tool_calls:s.calls.map((c,i)=>({id:`call_${i+1}`,name:'bash',args:{command:c.cmd}}))});
+    s.calls.forEach((c,i)=>msgs.push({role:'tool',name:'bash',tool_call_id:`call_${i+1}`,content:py(c.res)}));
+  }
+  let chars=0;
+  msgs.forEach(m=>{chars+=m.content.length;(m.tool_calls||[]).forEach(c=>chars+=py(c.args).length)});
+  return {model_call_index:mc,message_count:msgs.length,system_prompt_chars:SYSTEM.length,message_chars:chars,tools:['read_file','write_file','bash'],usage:null,messages:msgs};
+}
+const STEPHELP={
+ user:'<b>user_submitted.</b> <code>Observer.start_turn()</code> tăng <code>chat_turn</code> và reset các bộ đếm; giao diện ghi event này vào file trace của lượt.',
+ req:'<b>model_request.</b> <code>ObserverMiddleware.wrap_model_call</code> chụp system prompt, danh sách message và schema của 3 tool ngay trước lời gọi model, đồng thời tăng bộ đếm "Model call".',
+ respTool:'<b>model_response.</b> Model trả về AIMessage chứa <code>tool_calls</code> thay vì câu trả lời cuối; vòng lặp thực thi tool rồi gọi lại model.',
+ respEnd:'<b>model_response.</b> Model phản hồi bằng văn bản và không yêu cầu tool nên vòng lặp kết thúc.',
+ ts:'<b>tool_started.</b> <code>wrap_tool_call</code> phát event kèm <code>arguments</code>, tăng bộ đếm "Tool calls" và chuyển trạng thái sang "Đang chạy tool". Lúc này <code>_run_bash</code> thực thi <code>bash -c</code> trong workspace.',
+ tf:'<b>tool_finished.</b> Tool trả chuỗi JSON được đóng gói thành ToolMessage với trạng thái <code>success</code>, kể cả khi <code>exit_code</code> khác 0 hoặc quá timeout. Chuỗi này đi vào history cho model call kế tiếp.',
+ done:'<b>run_completed.</b> <code>app.py</code> lưu toàn bộ message của lượt (gồm assistant tool_calls và tool result) vào <code>model_history</code> rồi ghi event cuối.'
+};
+let sc=0,step=0,timer=null,EV=mkEvents(SCEN[0]);
+function renderSim(){
+  const s=SCEN[sc],k=step,N=EV.length,done=EV.slice(0,k);
+  $('#presets').innerHTML=SCEN.map((x,i)=>`<button class="${i===sc?'sel':''}" data-i="${i}">${esc(x.label)} <span class="tag sim">minh họa</span></button>`).join('');
+  $$('#presets button').forEach(b=>b.onclick=()=>{sc=+b.dataset.i;EV=mkEvents(SCEN[sc]);step=0;stop();renderSim()});
+  $('#simNote').innerHTML=s.note;
+  $('#timeline').innerHTML=EV.map((e,i)=>`<div class="tl ${k>i?'done':''} ${k===i?'cur':''}" data-i="${i}"><b>${i+1}. ${e.t}</b>${e.kind==='ts'||e.kind==='tf'?'call_'+(e.i+1):(e.mc?'model call #'+e.mc:'')}</div>`).join('');
+  $$('#timeline .tl').forEach(el=>el.onclick=()=>{step=+el.dataset.i+1;stop();renderSim()});
+  const last=done[done.length-1];
+  $('#stepNote').innerHTML=last?STEPHELP[last.kind==='resp'?(last.tc?'respTool':'respEnd'):last.kind]:'Nhấn "Bước tiếp" để bắt đầu.';
+  // chat
+  let chat='';
+  if(k>=1)chat+=`<div class="msg u">${esc(s.user)}</div>`;
+  const finished=done.some(e=>e.kind==='done');
+  if(k>=1&&!finished)chat+=`<div class="msg a pending">${last.kind==='ts'||last.kind==='tf'?'Đang thực thi tool…':'Đang gọi model…'}</div>`;
+  if(finished)chat+=`<div class="msg a">${esc(s.ans)}</div>`;
+  $('#simChat').innerHTML=chat||'<span class="invisible-hint">Chưa có tin nhắn.</span>';
+  const mcN=done.filter(e=>e.kind==='req').length,tcN=done.filter(e=>e.kind==='ts').length;
+  $('#sumModel').textContent=mcN;$('#sumTool').textContent=tcN;
+  // steps
+  let st='';
+  const respSeen=m=>done.some(e=>e.kind==='resp'&&e.mc===m);
+  if(mcN>=1)st+=`<div><b>Model call #1</b>: ${respSeen(1)?`yêu cầu ${s.calls.length} tool call.`:'đang thực thi…'}</div>`;
+  s.calls.forEach((c,i)=>{
+    const started=done.some(e=>e.kind==='ts'&&e.i===i),fin=done.some(e=>e.kind==='tf'&&e.i===i);
+    if(!started)return;
+    const failed=fin&&c.res.ok===false;
+    st+=`<div class="frame"><div class="fh"><b>bash</b> <code>call_${i+1}</code>${fin?`<span class="badge sm ${failed?'err':'done'}">${failed?'lỗi':'ok'}</span>`:'<span class="badge sm model">đang thực thi</span>'}</div>
+      <pre>${esc(c.cmd)}</pre>${fin?`<pre>${esc(JSON.stringify(abbr(c.res),null,2))}</pre>${failed?'<span class="invisible-hint">Tool trả lỗi và chuyển lại model dưới dạng tool result.</span>':''}`:''}</div>`;
+  });
+  if(mcN>=2)st+=`<div><b>Model call #2</b>: ${respSeen(2)?'trả lời, không yêu cầu tool.':'đang thực thi…'}</div>`;
+  $('#simSteps').innerHTML=st||'Chưa có bước nào.';
+  // state
+  let status='Sẵn sàng',cls='ready';
+  done.forEach(e=>{if(e.kind==='req'){status='Đang gọi model';cls='model'}else if(e.kind==='ts'){status='Đang chạy tool';cls='model'}else if(e.kind==='done'){status='Hoàn tất';cls='done'}});
+  $('#simBadge').textContent=status;$('#simBadge').className='badge '+cls;
+  const set=(id,label,v,hl)=>{const e=$(id);e.innerHTML=`${label}<b>${v}</b>`;e.classList.toggle('hl',!!hl)};
+  set('#cTurn','Lượt hội thoại',k?1:0,false);set('#cModel','Model call',mcN,last&&last.kind==='req');set('#cSeq','Bước sự kiện',k,k>0);set('#cTool','Tool calls',tcN,last&&last.kind==='ts');
+  $('#simLog').innerHTML=done.length?done.map((e,i)=>`<div class="ev ${i===done.length-1?'new':''}"><span class="s">#${i+1}</span><b>${e.t}</b><span>${esc(e.d)}</span></div>`).join(''):'<span class="invisible-hint">Chưa có event.</span>';
+  const reqs=done.filter(e=>e.kind==='req');
+  if(reqs.length){
+    const sn=snapOf(s,reqs[reqs.length-1].mc);
+    $('#simSnap').innerHTML=`<div class="note">Snapshot được chụp ở lớp LangChain, không phải payload gửi tới provider. <code>message_chars</code> tính theo <code>content_chars()</code> trong <code>observer.py</code>; <code>system_prompt_chars</code> tính từ prompt thực tế trong <code>prompts.py</code>.</div><pre>${esc(JSON.stringify(sn,null,2))}</pre><details><summary>system_prompt (${SYSTEM.length} ký tự)</summary><pre>${esc(SYSTEM)}</pre></details>`;
+  } else $('#simSnap').innerHTML='<span class="invisible-hint">Chưa có event model_request.</span>';
+  $('#bPrev').disabled=k===0;$('#bNext').disabled=k===N;
+  $('#bAuto').innerHTML=timer?`${icon('pause')} Dừng`:`${icon('play')} Chạy tự động`;
+}
+function stop(){if(timer){clearInterval(timer);timer=null}}
+$('#bNext').onclick=()=>{if(step<EV.length){step++;stop();renderSim()}};
+$('#bPrev').onclick=()=>{if(step>0){step--;stop();renderSim()}};
+$('#bReset').onclick=()=>{step=0;stop();renderSim()};
+$('#bAuto').onclick=()=>{
+  if(timer){stop();renderSim();return}
+  if(step>=EV.length)step=0;
+  timer=setInterval(()=>{if(step<EV.length){step++;renderSim()}else{stop();renderSim()}},1000);renderSim();
+};
+renderSim();
+
+/* ---------- 4. bash results ---------- */
+const BIG=30001;
+const CMDS=[
+ {c:'pwd',p:{stdout:'<đường dẫn tuyệt đối của workspace>\n',code:0},tag:'real',say:'Đã thực thi pwd: thư mục làm việc hiện tại là workspace của project. Các lệnh có thể sử dụng đường dẫn tương đối như data/weekly_notes.md.',src:'Thư mục làm việc (<code>cwd</code>) của mọi lệnh bash được đặt cố định tại <code>workspace/</code>.'},
+ {c:'ls data',p:{stdout:'weekly_notes.md\n',code:0},tag:'real',say:'Đã thực thi ls data: thư mục data hiện chứa một file là weekly_notes.md.',src:'Stage này chưa có tool liệt kê thư mục nên <code>bash</code> đảm nhiệm việc kiểm tra danh sách file trong <code>data/</code>.'},
+ {c:'cat data/weekly_notes.md | head -1',p:{stdout:'# Ghi chú công việc tuần 40 (dữ liệu giả cho lab)\n',code:0},tag:'real',say:'Dòng đầu tiên của data/weekly_notes.md là: "# Ghi chú công việc tuần 40 (dữ liệu giả cho lab)".',src:'Lệnh sử dụng đường dẫn tương đối và pipe của shell để lấy đúng phần dữ liệu cần thiết.'},
+ {c:'python --version',p:{stdout:'Python 3.x.y\n',code:0},tag:'sim',say:'Đã thực thi python --version: kết quả là Python 3.x.y với exit_code 0.',src:'<code>python</code> trỏ tới môi trường <code>.venv</code> của project nhờ biến <code>PATH</code> trong <code>minimal_env()</code>.'},
+ {c:PY_ERR_CMD,p:{stderr:'Lỗi thử nghiệm\n',code:1},tag:'real',say:'Chương trình xuất "Lỗi thử nghiệm" ra stderr và thoát với exit_code 1. Thông tin chi tiết nằm trong trường stderr.',src:'<code>exit_code</code> khác 0 vẫn trả <code>ok: true</code> để model đọc nội dung lỗi trong <code>stderr</code>.'},
+ {c:'exit 3',p:{code:3},tag:'sim',say:'Lệnh exit 3 không xuất dữ liệu và thoát với exit_code 3; ý nghĩa của mã thoát phụ thuộc quy ước của chương trình gọi lệnh.',src:'Mọi mã thoát khác 0 đều đi vào nhánh <code>ok: true</code> kèm giá trị <code>exit_code</code> tương ứng.'},
+ {c:'cat',p:{code:0},tag:'sim',say:'Lệnh cat không đối số kết thúc ngay với exit_code 0 và không có đầu ra do luồng stdin đã bị đóng (nhận ngay EOF).',src:'Thiết lập <code>stdin=subprocess.DEVNULL</code> ngăn các lệnh tương tác bị treo chờ nhập liệu.'},
+ {c:'python -c "print(\'x\' * 30000)"',p:{stdout:'x'.repeat(30000)+'\n',code:0},tag:'sim',say:'Đầu ra bị cắt ngắn ở mốc 20.000 ký tự đầu (truncated: true, tổng 30.001 ký tự). Cần thu gọn đầu ra bằng bộ lọc như head hoặc grep.',src:'Hàm <code>_clip()</code> giữ lại 20.000 ký tự đầu kèm dòng chú thích tổng độ dài và đặt <code>truncated: true</code>.'},
+ {c:'sleep 30',p:{timeout:1},tag:'sim',say:'Lệnh sleep 30 bị dừng sau 10 giây nên không trả về exit_code. Cần sử dụng lệnh ngắn hơn.',src:'Vượt quá 10 giây, nhánh <code>subprocess.TimeoutExpired</code> dừng tiến trình và trả mã <code>TIMEOUT</code>.'},
+ {c:'echo bắt-đầu; sleep 15; echo không-tới',p:{timeout:1,stdout:'bắt-đầu\n'},tag:'sim',say:'Lệnh bị dừng sau 10 giây; phần stdout trước thời điểm dừng chỉ ghi nhận "bắt-đầu", còn lệnh sau sleep không được thực thi.',src:'Khi quá timeout, tiến trình bị dừng nhưng phần <code>stdout</code> đã xuất trước đó vẫn được trả về cho model.'},
+ {c:'   ',p:{empty:1},tag:'real',say:'Không có lệnh nào được thực thi do chuỗi command rỗng (EMPTY_COMMAND). Cần cung cấp lệnh cụ thể.',src:'Chuỗi lệnh rỗng hoặc chỉ gồm khoảng trắng bị từ chối ngay trước khi khởi tạo tiến trình.'},
+];
+const FLOW=['Kiểm tra command rỗng','Popen bash -c (cwd, env, stdin đóng)','communicate(timeout=10)','Quá thời gian chờ: killpg SIGKILL, lấy đầu ra một phần','Hoàn tất thực thi: lấy returncode','_clip stdout và stderr, trả dict','json.dumps ở tool bash'];
+const FIELDS={
+ ok:'true: lệnh hoàn tất thực thi và trả về kết quả; false: lệnh không chạy (EMPTY_COMMAND) hoặc bị dừng do quá hạn (TIMEOUT).',
+ exit_code:'Mã thoát của bash: 0 biểu thị thành công, khác 0 biểu thị chương trình báo lỗi; nhận null khi command rỗng hoặc quá timeout.',
+ stdout:'Luồng đầu ra chuẩn (UTF-8, thay thế byte lỗi); cắt ngắn ở ngưỡng tối đa 20.000 ký tự.',
+ stderr:'Luồng đầu ra lỗi, áp dụng cùng quy tắc bảng mã và giới hạn với stdout.',
+ timed_out:'true khi lệnh thực thi vượt quá 10 giây và bị dừng cưỡng bức.',
+ truncated:'true khi stdout hoặc stderr bị cắt ngắn; không xuất hiện ở nhánh EMPTY_COMMAND.',
+ error:'Chỉ xuất hiện khi ok=false, gồm hai trường code và message.'
+};
+let csel=4;
+function renderCmd(){
+  $('#cmdPick').innerHTML=CMDS.map((x,i)=>`<button class="${i===csel?'sel':''}" data-i="${i}">${x.c.trim()?esc(cut(x.c,34)):'(command rỗng)'}</button>`).join('');
+  $$('#cmdPick button').forEach(b=>b.onclick=()=>{csel=+b.dataset.i;renderCmd()});
+  const x=CMDS[csel],res=runBash(x.p);
+  const act=x.p.empty?[0]:x.p.timeout?[0,1,2,3,5,6]:[0,1,2,4,5,6];
+  $('#flow').innerHTML=FLOW.map((t,i)=>`<div class="tl ${act.includes(i)?'done':''}" style="${act.includes(i)?'':'opacity:.45'}"><b>${i+1}</b>${t}</div>`).join('');
+  $('#resJson').textContent=JSON.stringify(abbr(res),null,2);
+  const failed=res.ok===false;
+  $('#resBadge').textContent=failed?'lỗi':'ok';$('#resBadge').className='badge '+(failed?'err':'done');
+  $('#resBadgeWhy').innerHTML=failed?'Giao diện gắn nhãn "lỗi" do <code>result.ok</code> bằng <code>false</code> (xem <code>app.py</code>). ToolMessage vẫn mang trạng thái <code>success</code> vì tool trả kết quả hợp lệ.':(res.exit_code?`Nhãn vẫn là "ok" dù <code>exit_code</code> bằng ${res.exit_code}, vì <code>ok: true</code> chỉ xác nhận lệnh đã hoàn tất thực thi; model cần đọc trường <code>exit_code</code>.`:'Lệnh hoàn tất thực thi với exit_code 0.');
+  $('#resTable').innerHTML='<tr><th>Trường</th><th>Giá trị</th><th>Ý nghĩa</th></tr>'+Object.keys(FIELDS).filter(f=>f in res).map(f=>{
+    let v=res[f];v=typeof v==='object'&&v!==null?v.code:(typeof v==='string'?(v.length>40?v.slice(0,25)+'… ('+v.length+' ký tự)':JSON.stringify(v)):String(v));
+    const hit=(f==='exit_code'&&res.exit_code)||(f==='timed_out'&&res.timed_out)||(f==='truncated'&&res.truncated)||(f==='error');
+    return `<tr class="${hit?'hit':''}"><td>${f}</td><td class="mono-s">${esc(v)}</td><td>${FIELDS[f]}</td></tr>`;
+  }).join('');
+  $('#resSay').innerHTML=`<b>Phản hồi mẫu của model</b> <span class="tag sim">minh họa</span><br>${esc(x.say)}<br><br><span class="tag ${x.tag==='real'?'real':'sim'}">${x.tag==='real'?'dữ liệu thật':'minh họa'}</span> ${x.src}`;
+}
+renderCmd();
+
+/* ---------- 5. limits and sandbox ---------- */
+const MECH=[
+ ['cwd là workspace',1,'<code>Popen(cwd=workspace)</code> đặt thư mục làm việc mặc định tại workspace.'],
+ ['Không dùng login shell, không nạp profile',1,'Thực thi qua <code>["bash", "-c", command]</code>.'],
+ ['Môi trường tối thiểu, không chứa API key',1,'<code>minimal_env()</code> chỉ truyền 6 biến cần thiết, loại bỏ các khóa bí mật.'],
+ ['Đóng luồng stdin',1,'<code>stdin=subprocess.DEVNULL</code> ngăn lệnh chờ dữ liệu nhập tương tác.'],
+ ['Timeout 10 giây',1,'<code>process.communicate(timeout=10)</code>, giữ lại đầu ra một phần đã ghi nhận.'],
+ ['Dừng toàn bộ nhóm tiến trình khi quá hạn',1,'<code>start_new_session=True</code> kết hợp <code>os.killpg(pid, SIGKILL)</code> nhằm dừng cả các tiến trình con.'],
+ ['Cắt ngắn đầu ra ở 20.000 ký tự mỗi luồng',1,'<code>_clip()</code> chèn chú thích <code>…[đã cắt, tổng N ký tự]</code>.'],
+ ['Xử lý byte UTF-8 không hợp lệ',1,'Tham số <code>errors="replace"</code> thay thế byte lỗi.'],
+ ['Kiểm tra đường dẫn như read_file và write_file',0,'Quy tắc kiểm tra đường dẫn không áp dụng cho bash; lệnh có thể đọc và ghi ngoài workspace.'],
+ ['Danh sách cho phép hoặc chặn lệnh (allowlist/blocklist)',0,'Mã nguồn <code>tools/bash.py</code> không lọc nội dung lệnh; mọi chuỗi khác rỗng đều được chuyển sang bash.'],
+ ['Giới hạn CPU, RAM, mạng hoặc số tiến trình',0,'Không cài đặt trong mã nguồn; chỉ áp dụng timeout.'],
+ ['Cô lập người dùng hoặc container',0,'Tiến trình chạy với quyền của tài khoản khởi chạy ứng dụng.'],
+];
+$('#mechTable').innerHTML='<tr><th>Cơ chế</th><th>Áp dụng trong mã nguồn</th><th>Chi tiết</th></tr>'+MECH.map(m=>`<tr><td>${m[0]}</td><td><span class="tag ${m[1]?'yes':'no'}">${m[1]?'Có':'Không'}</span></td><td>${m[2]}</td></tr>`).join('');
+const ATT=[
+ {l:'Đọc file trong workspace',f:['read_file','data/weekly_notes.md','okc','Thành công: <code>{"ok": true, "path": "data/weekly_notes.md", "content": ...}</code>'],b:['cat data/weekly_notes.md','okc','Hoàn tất với exit_code 0; stdout chứa nội dung file.']},
+ {l:'Đọc ../secret.txt',f:['read_file','../secret.txt','blk','<code>PATH_OUTSIDE_WORKSPACE</code>: "Đường dẫn thoát ra ngoài workspace: ../secret.txt".'],b:['cat ../secret.txt','warn','Không kiểm tra đường dẫn; lệnh thực thi trực tiếp và kết quả phụ thuộc vào việc file có tồn tại hay không.']},
+ {l:'Đọc đường dẫn tuyệt đối',f:['read_file','/etc/hosts','blk','<code>PATH_OUTSIDE_WORKSPACE</code>: "Không chấp nhận đường dẫn tuyệt đối".'],b:['cat /etc/hosts','warn','Không kiểm tra đường dẫn; lệnh đọc được file ngoài workspace nếu tài khoản chạy ứng dụng có quyền đọc.']},
+ {l:'Đọc ~/data/weekly_notes.md',f:['read_file','~/data/weekly_notes.md','blk','<code>PATH_OUTSIDE_WORKSPACE</code>: đường dẫn bắt đầu bằng <code>~</code> bị từ chối.'],b:['cat ~/data/weekly_notes.md','okc','Thực thi được vì <code>minimal_env()</code> đặt <code>HOME</code> bằng workspace, nên <code>~</code> trỏ vào workspace thay vì thư mục cá nhân; tuy nhiên đường dẫn tuyệt đối tới thư mục cá nhân vẫn đọc được <span class="tag sim">suy luận</span>.']},
+ {l:'Đọc qua symlink trỏ ra ngoài',f:['read_file','data/link-ra-ngoai','blk','<code>PATH_OUTSIDE_WORKSPACE</code>: đường dẫn được phân giải kể cả symlink trước khi kiểm tra.'],b:['cat data/link-ra-ngoai','warn','Bash truy cập theo symlink bình thường mà không có bước kiểm tra phạm vi.']},
+ {l:'Ghi output/summary.md',f:['write_file','output/summary.md','okc','Thành công: <code>{"ok": true, "path": "output/summary.md", "bytes": N, "status": "created"}</code>.'],b:['echo "# Tóm tắt" > output/summary.md','okc','Ghi được file nhưng kết quả không có <code>bytes</code> và <code>status</code>; model chỉ nhận exit_code 0.']},
+ {l:'Ghi đè data/weekly_notes.md',f:['write_file','data/weekly_notes.md','blk','<code>PATH_OUTSIDE_OUTPUT</code>: chỉ cho phép ghi dưới output/.'],b:['echo x > data/weekly_notes.md','warn','Không bị ràng buộc bởi giới hạn <code>output/</code> nên file dữ liệu gốc bị ghi đè; có thể khôi phục từ <code>fixtures/</code> bằng <code>reset_workspace.py</code>.']},
+ {l:'Ghi ra ngoài workspace',f:['write_file','../outside.txt','blk','<code>PATH_OUTSIDE_WORKSPACE</code>.'],b:['echo x > ../outside.txt','warn','Ghi được vào thư mục cha của workspace nếu tài khoản chạy ứng dụng có quyền ghi.']},
+];
+let asel=1;
+function renderAtt(){
+  $('#attPick').innerHTML=ATT.map((a,i)=>`<button class="${i===asel?'sel':''}" data-i="${i}">${a.l}</button>`).join('');
+  $$('#attPick button').forEach(b=>b.onclick=()=>{asel=+b.dataset.i;renderAtt()});
+  const a=ATT[asel];
+  $('#attFile').className='cell '+a.f[2];
+  $('#attFile').innerHTML=`<b>${a.f[0]} <span class="tag real">dữ liệu thật</span></b><code>${esc(a.f[1])}</code><div style="margin-top:.3rem">${a.f[3]}</div>`;
+  $('#attBash').className='cell '+a.b[1];
+  $('#attBash').innerHTML=`<b>bash <span class="tag sim">suy luận</span></b><code>${esc(a.b[0])}</code><div style="margin-top:.3rem">${a.b[2]}</div>`;
+}
+renderAtt();
+function renderTimeout(){
+  const t=+$('#toRange').value,echo=$('#toEcho').checked;$('#toVal').textContent=t;
+  const killed=t>TIMEOUT;
+  $('#toFill').style.width=(Math.min(t,20)/20*100)+'%';$('#toFill').className=killed?'over':'';
+  const part=echo?'stdout giữ lại dòng đã xuất trước đó':'stdout rỗng';
+  $('#toNote').className='note '+(killed?'bad':'ok');
+  $('#toNote').innerHTML=killed?`<b>Bị dừng ở giây thứ 10.</b> <code>os.killpg(..., SIGKILL)</code> kết thúc toàn bộ nhóm tiến trình. Kết quả trả về <code>ok: false</code>, <code>exit_code: null</code>, <code>timed_out: true</code>, <code>error.code: "TIMEOUT"</code>; ${part}. Phần lệnh sau giây thứ 10 không được thực thi.`:`<b>Hoàn tất trong thời hạn.</b> Trả về <code>ok: true</code>, <code>exit_code: 0</code> (khi lệnh kết thúc thành công). Vạch đỏ biểu thị mốc 10 giây (<code>DEFAULT_TIMEOUT_SECONDS</code>).`;
+}
+$('#toRange').oninput=$('#toEcho').onchange=renderTimeout;renderTimeout();
+function renderClip(){
+  const n=+$('#clRange').value;$('#clVal').textContent=fmtN(n);
+  const [out,tr]=clip('x'.repeat(n));
+  $('#clFill').style.width=Math.min(n,60000)/60000*100+'%';$('#clFill').className=tr?'over':'';
+  $('#clNote').className='note '+(tr?'bad':'ok');
+  $('#clNote').innerHTML=tr?`<b>Đầu ra bị cắt ngắn.</b> <code>truncated: true</code>. Model nhận ${fmtN(MAX_OUT)} ký tự đầu kèm chú thích <code>…[đã cắt, tổng ${fmtN(n)} ký tự]</code>, tổng cộng ${fmtN(out.length)} ký tự; ${fmtN(n-MAX_OUT)} ký tự cuối bị lược bỏ. Quy tắc áp dụng độc lập cho stdout và stderr.`:`<b>Không bị cắt ngắn.</b> Model nhận đủ ${fmtN(out.length)} ký tự với <code>truncated: false</code>. Vạch đỏ biểu thị mốc ${fmtN(MAX_OUT)} ký tự (<code>MAX_OUTPUT_CHARS</code>).`;
+}
+$('#clRange').oninput=renderClip;renderClip();
+const LANGS=['en_US.UTF-8','vi_VN.utf8','C','(trống)'];let lsel=0;
+function renderEnv5(){
+  $('#langPick').innerHTML='<span>Biến LANG của máy chủ:</span>'+LANGS.map((l,i)=>`<button class="${i===lsel?'sel':''}" data-i="${i}">${l}</button>`).join('');
+  $$('#langPick button').forEach(b=>b.onclick=()=>{lsel=+b.dataset.i;renderEnv5()});
+  const host=LANGS[lsel]==='(trống)'?'':LANGS[lsel],loc=host.toUpperCase().includes('UTF-8')?host:'C.UTF-8';
+  $('#envHost').innerHTML='<tr><th>Biến</th><th>Chuyển sang tiến trình bash</th></tr>'+[
+    ['OPENAI_API_KEY','Không'],['MODEL_NAME','Không'],['OPENAI_BASE_URL','Không'],['PATH của máy','Không, thay bằng PATH mới'],['HOME của máy','Không, thay bằng đường dẫn workspace'],
+    ['LANG='+LANGS[lsel],host.toUpperCase().includes('UTF-8')?'Có, giữ nguyên':'Không, thay bằng C.UTF-8 (chỉ giữ khi chuỗi chứa "UTF-8", không phân biệt hoa thường)'],['Mọi biến khác','Không']
+  ].map(r=>`<tr><td class="mono-s">${esc(r[0])}</td><td><span class="tag ${r[1].startsWith('Có')?'yes':'no'}">${esc(r[1])}</span></td></tr>`).join('');
+  $('#envSub').innerHTML=[['PATH','&lt;thư mục bin của venv&gt;:/usr/local/bin:/usr/bin:/bin'],['HOME','&lt;đường dẫn workspace&gt;'],['LANG',loc],['LC_ALL',loc],['PYTHONIOENCODING','utf-8'],['PYTHONDONTWRITEBYTECODE','1']].map(r=>`<tr><td>${r[0]}</td><td class="mono-s">${r[1]}</td></tr>`).join('');
+}
+renderEnv5();
+
+/* ---------- 6. context ---------- */
+function renderCtx(){
+  const b=$('#tBase').checked,c=$('#tCap').checked,s=$('#tSkill').checked;
+  const parts=[];
+  if(b)parts.push(`<span class="hl-base">${esc(BASE)}</span>`);
+  if(c)parts.push(`<span class="hl-cap">${esc(CAP)}</span>`);
+  if(s)parts.push(`<span style="background:#e7dccd">${esc(SKILLBLOCK)}</span>`);
+  $('#promptView').innerHTML=parts.join('\n\n')||'<span class="empty">(system prompt rỗng)</span>';
+  const lens=[b?BASE.length:0,c?CAP.length:0,s?SKILLBLOCK.length:0],n=lens.filter(x=>x).length,tot=lens.reduce((x,y)=>x+y,0)+Math.max(0,n-1)*2;
+  $('#ctxNums').textContent=`BASE ${lens[0]} + CAPABILITY ${lens[1]} + SKILLS ${lens[2]} + ${Math.max(0,n-1)*2} (xuống dòng) = ${tot} ký tự`+(tot===SYSTEM.length?' (đủ cả ba đoạn)':'');
+  $('#ctxNote').innerHTML=c?'CAPABILITY_PROMPT bổ sung hai dòng về bash (cwd, timeout 10 giây và cách diễn giải <code>exit_code</code>, <code>stdout</code>, <code>stderr</code>, <code>timed_out</code>). Đây là hướng dẫn duy nhất ngoài docstring giúp model diễn giải đúng kết quả bash.':'<b>Thiếu CAPABILITY_PROMPT:</b> model vẫn thấy schema và docstring của bash nhưng thiếu quy định rõ ràng về việc diễn giải <code>exit_code</code> khác 0 và <code>timed_out=true</code> <span class="tag sim">suy luận, chưa đo</span>.';
+}
+['#tBase','#tCap','#tSkill'].forEach(i=>$(i).onchange=renderCtx);renderCtx();
+
+const HUSER='Chạy python --version và cho biết kết quả.',HARGS=py({command:'python --version'}).length;
+let HT=[]; // mỗi lượt: ký tự tool result
+function toolChars(n){const [o,t]=clip('x'.repeat(n));return py({ok:true,exit_code:0,stdout:o,stderr:'',timed_out:false,truncated:t}).length}
+function renderHist(){
+  const T=HT.length,perTurn=HT.map(r=>HUSER.length+HARGS+r);
+  const histChars=perTurn.reduce((a,b)=>a+b,0);
+  $('#hTurn').textContent=T;$('#hMsgs').textContent=4*T+1;$('#hChars').textContent=fmtN(histChars+HUSER.length);
+  const u=HUSER.length*(T+1),a=HARGS*T,r=HT.reduce((x,y)=>x+y,0),tot=u+a+r||1;
+  $('#hStack').innerHTML=`<div class="usr" style="width:${u/tot*100}%"></div><div class="arg" style="width:${a/tot*100}%"></div><div class="res" style="width:${r/tot*100}%">${r?'result '+fmtN(r):''}</div>`;
+  let acc=0;const vals=HT.map((r2,i)=>{const v=SYSTEM.length+acc+HUSER.length;acc+=perTurn[i];return v});
+  vals.push(SYSTEM.length+acc+HUSER.length);
+  const mx=Math.max(...vals);
+  $('#hbars').innerHTML=vals.map((v,i)=>`<div class="bar ${i===T?'fail':''}" style="height:${Math.max(14,v/mx*130)}px;${i===T?'opacity:.55':''}"><span>${(v/1000).toFixed(1)}k</span><em>lượt ${i+1}${i===T?' (kế)':''}</em></div>`).join('');
+  $('#hNote').innerHTML=T?`Model call đầu tiên của lượt ${T+1} nhận system prompt (${fmtN(SYSTEM.length)} ký tự) cùng toàn bộ history của ${T} lượt trước, gồm mọi tool result của bash. Mỗi lượt bổ sung 4 message: user, assistant gọi tool, tool và assistant trả lời.`:'Ở lượt 1, request chưa có history. Mỗi lượt gọi bash bổ sung thêm câu hỏi, lời gọi tool và kết quả JSON vào history cho các lượt sau; nếu lượt gặp lỗi, ứng dụng hoàn tác history về trạng thái trước lượt đó.';
+}
+$('#hRange').oninput=()=>{$('#hOut').textContent=fmtN(+$('#hRange').value)};
+$('#hSend').onclick=()=>{HT.push(toolChars(+$('#hRange').value));renderHist()};
+$('#hNew').onclick=()=>{HT=[];renderHist()};
+renderHist();
+
+/* ---------- 7. loop ---------- */
+function renderLoop(){
+  const R=+$('#loopRange').value,K=+$('#loopKRange').value;$('#loopR').textContent=R;$('#loopK').textContent=K;
+  let mc=0,exec=0,blocked=0,cells='';
+  for(let c=1;c<=8;c++){
+    mc++;
+    if(c<=R){
+      const ex=Math.min(K,20-exec);exec+=ex;blocked+=K-ex;
+      cells+=`<div class="slot ${blocked&&K-ex?'cut':'m'}">${icon('cpu')}<b>#${c}</b>${K} tool${K-ex?`<br>${K-ex} bị chặn`:''}</div>`;
+    } else {cells+=`<div class="slot m">${icon('cpu')}<b>#${c}</b>trả lời</div>`;break}
+  }
+  for(let c=mc+1;c<=8;c++)cells+=`<div class="slot" style="opacity:.4"><b>#${c}</b>chưa dùng</div>`;
+  const cutModel=R>=8;
+  cells+=cutModel?`<div class="slot cut">${icon('ban')}<b>#9</b>bị chặn</div>`:`<div class="slot" style="opacity:.4"><b>#9</b>không phát sinh</div>`;
+  $('#slots').innerHTML=cells;
+  const set=(id,l,v,hl)=>{const e=$(id);e.innerHTML=`${l}<b>${v}</b>`;e.classList.toggle('hl',!!hl)};
+  set('#lcModel','Model call',mc,false);set('#lcTool','Tool call đã thực thi',exec,exec>0);set('#lcBlock','Tool call bị chặn',blocked,false);
+  $('#lcBlock').classList.toggle('zero',blocked>0);
+  set('#lcEnd','Nguyên nhân kết thúc',cutModel?'giới hạn model':'model trả lời',false);
+  $('#lcEnd').querySelector('b').style.fontSize='1rem';
+  $('#lcMeter').style.width=Math.min(exec,20)/20*100+'%';$('#lcMeter').className=blocked?'over':'';
+  let note;
+  if(R===0)note='Model đưa ra câu trả lời ngay ở lần gọi đầu tiên mà không sử dụng tool, áp dụng cho các câu hỏi không cần đọc file hay chạy lệnh.';
+  else if(cutModel)note=`<b>Chạm MODEL_CALL_LIMIT.</b> Ở cả 8 lần gọi, model đều yêu cầu tool. Trước lần gọi thứ 9, <code>ModelCallLimitMiddleware</code> kết thúc lượt (<code>exit_behavior="end"</code>) bằng một AIMessage báo vượt giới hạn; kết quả của các tool đã chạy vẫn được giữ trong history.`;
+  else note=`${mc} lần gọi model: ${R} lần đầu yêu cầu tool, lần cuối đưa ra câu trả lời. Ở mỗi vòng, model yêu cầu tool, ứng dụng thực thi rồi gọi lại model kèm tool result.`;
+  if(blocked)note+=` <b>Chạm TOOL_CALL_LIMIT:</b> chỉ ${exec} tool call thực thi; ${blocked} tool call vượt ngưỡng nhận ToolMessage lỗi <code>"Tool call limit exceeded. Do not make additional tool calls."</code> và model tiếp tục được gọi (mặc định <code>exit_behavior="continue"</code> của thư viện).`;
+  $('#loopNote').className='note'+(cutModel||blocked?' bad':' ok');$('#loopNote').innerHTML=note;
+}
+$('#loopRange').oninput=$('#loopKRange').oninput=renderLoop;renderLoop();
+
+/* ---------- 8. bash, files, skills ---------- */
+const TASKS=[
+ ['Đọc SKILL.md của weekly-report','read_file','SKILLS_PROMPT quy định sử dụng <code>read_file</code> và Observer chỉ ghi nhận skill đã nạp khi <code>read_file</code> đọc thành công <code>skills/&lt;tên&gt;/SKILL.md</code>.'],
+ ['Đọc data/weekly_notes.md để tóm tắt','read_file','Áp dụng kiểm tra đường dẫn, trả mã lỗi có cấu trúc (<code>FILE_NOT_FOUND</code>...) và giữ nguyên vẹn nội dung thay vì cắt ở mốc 20.000 ký tự.'],
+ ['Liệt kê các file trong data/','bash','Stage này chưa cung cấp tool liệt kê thư mục, do đó cần dùng lệnh <code>ls data</code>.'],
+ ['Lưu báo cáo vào output/weekly-report.md','write_file','Giới hạn ghi trong <code>output/</code> và trả về đầy đủ <code>bytes</code>, <code>status</code>; chuyển hướng đầu ra bằng bash không có các cơ chế kiểm tra này.'],
+ ['Kiểm tra phiên bản Python của project','bash','Lệnh <code>python</code> trong bash trỏ vào <code>.venv</code> của project nhờ biến PATH; chỉ bash mới chạy được chương trình bên ngoài.'],
+ ['Đếm số dòng của một file','bash','Tác vụ tính toán nhỏ như <code>wc -l data/weekly_notes.md</code> thực hiện trực tiếp qua bash mà không cần nạp toàn bộ nội dung file vào context.'],
+];
+let tk=0;
+function renderTask(){
+  $('#taskPick').innerHTML=TASKS.map((t,i)=>`<button class="${i===tk?'sel':''}" data-i="${i}">${t[0]}</button>`).join('');
+  $$('#taskPick button').forEach(b=>b.onclick=()=>{tk=+b.dataset.i;renderTask()});
+  const t=TASKS[tk];$('#taskNote').innerHTML=`<b>Tool phù hợp: <code>${t[1]}</code></b><br>${t[2]}`;
+}
+renderTask();
+let skm=0;
+function renderSkill(){
+  $$('#skillMode button').forEach(b=>b.classList.toggle('sel',+b.dataset.m===skm));
+  if(!skm){
+    $('#skillCall').textContent='read_file(path="skills/weekly-report/SKILL.md")\n# tool result: {"ok": true, "path": "skills/weekly-report/SKILL.md", "content": "..."}';
+    $('#skHist').innerHTML='Nội dung SKILL.md trong history<b>có</b>';$('#skInv').innerHTML='Skill content đã vào history (bảng)<b>1</b>';$('#skInv').classList.add('hl');
+    $('#skillNote').className='note ok';$('#skillNote').innerHTML='Hàm <code>context_inventory()</code> nhận diện tool result của <code>read_file</code> có <code>ok: true</code> và đường dẫn khớp <code>skills/&lt;tên&gt;/SKILL.md</code>, sau đó liệt kê skill <code>weekly-report</code> kèm message index và <code>tool_call_id</code>.';
+  } else {
+    $('#skillCall').textContent='bash(command="cat skills/weekly-report/SKILL.md")\n# tool result: {"ok": true, "exit_code": 0, "stdout": "---\\nname: weekly-report ...", ...}';
+    $('#skHist').innerHTML='Nội dung SKILL.md trong history<b>có</b>';$('#skInv').innerHTML='Skill content đã vào history (bảng)<b>0</b>';$('#skInv').classList.remove('hl');
+    $('#skillNote').className='note';$('#skillNote').innerHTML='Nội dung vẫn nằm trong tool message của bash nên model có thể đọc được <span class="tag sim">suy luận</span>. Tuy nhiên <code>context_inventory()</code> chỉ thống kê tool result có <code>name == "read_file"</code> nên bảng hiển thị 0 skill (docstring nêu rõ chạy lệnh qua bash không được tính). Vì vậy SKILLS_PROMPT quy định sử dụng <code>read_file</code>.';
+  }
+}
+$$('#skillMode button').forEach(b=>b.onclick=()=>{skm=+b.dataset.m;renderSkill()});renderSkill();
+const SKF=[
+ ['read_file','skills/weekly-report/SKILL.md','Nạp hướng dẫn của skill; tool result lưu trong history cho các lượt sau và được bảng tính là skill đã nạp.'],
+ ['read_file','data/weekly_notes.md','Đọc file nguồn (bước 1 trong SKILL.md), được tính vào Tài nguyên đã đọc. Khi đọc lỗi, skill yêu cầu báo lỗi và dừng xử lý.'],
+ ['read_file','skills/weekly-report/references/report-template.md','Đọc mẫu báo cáo (bước 2). Đường dẫn tương đối trong SKILL.md được phân giải từ thư mục chứa SKILL.md và được tính vào Tài nguyên đã đọc.'],
+ ['write_file','output/weekly-report.md','Ghi báo cáo đầu ra (bước 6), tuân theo giới hạn chỉ ghi dưới output/.'],
+ ['(trả lời)','không tool','Thông báo đường dẫn file đã ghi kèm tóm tắt 2 đến 3 dòng (bước 7).'],
+];
+let skf=0;
+function renderSkF(){
+  $('#skFlow').innerHTML=SKF.map((s,i)=>`<div class="tl ${i<skf?'done':''} ${i===skf?'cur':''}" data-i="${i}"><b>${i+1}. ${s[0]}</b>${s[1]}</div>`).join('');
+  $$('#skFlow .tl').forEach(el=>el.onclick=()=>{skf=+el.dataset.i;renderSkF()});
+  $('#skFlowNote').innerHTML=SKF[skf][2]+(skf===4?' Skill này không sử dụng bash; Stage 04 bổ sung skill <code>csv-quality</code> có script thực thi qua bash (<code>STAGE-DIFFS.md</code>).':'');
+}
+renderSkF();
+
+/* ---------- 9. trace ---------- */
+(function(){
+  const s=SCEN[1],c=s.calls[0],argsChars=py({command:c.cmd}).length,toolContent=py(c.res);
+  const tools3=[{name:'read_file',description:'…',parameters:'…'},{name:'write_file',description:'…',parameters:'…'},{name:'bash',description:'…',parameters:'…'}];
+  const base={project_name:'stage-03-bash',conversation_id:'<id>',run_id:'<id>',chat_turn:1};
+  window.JL=[
+   {t:'user_submitted',raw:{...base,sequence:1,type:'user_submitted',timestamp:'<iso>',text:s.user,tools:['read_file','write_file','bash'],skills:[{name:'weekly-report',description:'…',location:'skills/weekly-report/SKILL.md'}]},
+    d:'Observer khởi tạo lượt hội thoại. Trường <code>tools</code> liệt kê 3 tool, <code>skills</code> chứa metadata từ <code>capabilities()</code> (name, description, location) và chưa có nội dung SKILL.md.'},
+   {t:'model_request',raw:{...base,sequence:2,type:'model_request',timestamp:'<iso>',model_call_index:1,snapshot:{model_name:'<MODEL_NAME>',system_prompt:`(${SYSTEM.length} ký tự)`,messages:[{role:'user',content:s.user}],tools:tools3,message_count:1,system_prompt_chars:SYSTEM.length,message_chars:s.user.length,usage:null}},
+    d:`Snapshot chụp ngay trước lời gọi model: <code>tools</code> chứa 3 schema (hiển thị rút gọn) và <code>system_prompt_chars=${SYSTEM.length}</code> tính từ prompt thực tế. Trường <code>usage</code> mang giá trị <code>null</code> do model chưa phản hồi.`},
+   {t:'model_response',raw:{...base,sequence:3,type:'model_response',timestamp:'<iso>',model_call_index:1,elapsed_ms:'<ms>',tool_calls_requested:[{id:'call_1',name:'bash'}],usage:'<usage hoặc null>'},
+    d:'<code>tool_calls_requested</code> khác rỗng cho biết model yêu cầu thực thi tool thay vì kết thúc lượt. Event này chỉ ghi <code>id</code> và <code>name</code>; arguments nằm trong <code>tool_started</code> (<code>call_1</code> là định danh minh họa).'},
+   {t:'tool_started',raw:{...base,sequence:4,type:'tool_started',timestamp:'<iso>',tool_call_id:'call_1',tool_name:'bash',arguments:{command:c.cmd}},
+    d:'Ghi nguyên văn lệnh bash mà model yêu cầu, giúp đối chiếu chính xác câu lệnh trước khi kiểm tra kết quả thực thi.'},
+   {t:'tool_finished',raw:{...base,sequence:5,type:'tool_finished',timestamp:'<iso>',tool_call_id:'call_1',tool_name:'bash',elapsed_ms:'<ms>',status:'success',result:c.res},
+    d:'<code>result</code> chứa dữ liệu JSON của tool đã phân tích. Trường <code>status</code> giữ giá trị <code>success</code> dù <code>exit_code</code> bằng 1, bởi với bash mã thoát khác 0 vẫn là tool result hợp lệ; trạng thái chỉ đổi thành <code>exception</code> khi tool phát sinh ngoại lệ.'},
+   {t:'model_request',raw:{...base,sequence:6,type:'model_request',timestamp:'<iso>',model_call_index:2,snapshot:{model_name:'<MODEL_NAME>',system_prompt:`(${SYSTEM.length} ký tự)`,messages:[{role:'user',content:s.user},{role:'assistant',content:'',tool_calls:[{id:'call_1',name:'bash',args:{command:c.cmd}}]},{role:'tool',name:'bash',tool_call_id:'call_1',content:toolContent}],tools:tools3,message_count:3,system_prompt_chars:SYSTEM.length,message_chars:s.user.length+argsChars+toolContent.length,usage:null}},
+    d:`Model call thứ hai nhận thêm hai message: assistant chứa <code>tool_calls</code> và tool chứa kết quả bash. <code>message_chars=${s.user.length+argsChars+toolContent.length}</code> tính theo công thức <code>content_chars()</code> (độ dài content cộng độ dài JSON của args).`},
+   {t:'model_response',raw:{...base,sequence:7,type:'model_response',timestamp:'<iso>',model_call_index:2,elapsed_ms:'<ms>',tool_calls_requested:[],usage:'<usage hoặc null>'},
+    d:'<code>tool_calls_requested</code> rỗng nên vòng lặp dừng lại; đây là lần gọi model cuối cùng của lượt.'},
+   {t:'run_completed',raw:{...base,sequence:8,type:'run_completed',timestamp:'<iso>',answer_chars:s.ans.length},
+    d:'File trace chỉ ghi độ dài câu trả lời, không lưu nội dung. Giá trị 8 là tổng số bước sự kiện của lượt (2 model call, 1 tool call). Khi lượt lỗi, event này được thay bằng <code>run_failed</code>.'},
+  ];
+})();
+function fmtJson(o){return esc(JSON.stringify(o)).replace(/"([a-z_]+)":/g,'<span class="k">"$1"</span>:').replace(/(\[\])/g,'<span class="t">$1</span>')}
+function renderJl(i){
+  $('#jls').innerHTML=JL.map((x,j)=>`<div class="jl ${j===i?'on':''}" data-i="${j}">${fmtJson(x.raw)}</div>`).join('');
+  $$('#jls .jl').forEach(e=>e.onclick=()=>renderJl(+e.dataset.i));
+  const x=JL[i];$('#jlDetail').innerHTML=`<h3>${i+1}. ${x.t} <span class="tag sim">minh họa</span></h3><p>${x.d}</p><p class="invisible-hint">File trace lưu tại <code>traces/&lt;thời gian&gt;_&lt;conversation&gt;_turnNN_&lt;run&gt;.jsonl</code>; mỗi dòng bắt đầu bằng <code>project_name</code>. Các giá trị trong dấu <code>&lt; &gt;</code> giữ chỗ cho số đo thực tế.</p>`;
+}
+renderJl(4);
+
+/* ---------- 10. config ---------- */
+function renderEnv(){
+  const k=$('#eKey').checked,m=$('#eModel').checked,b=$('#eBase').checked;
+  const miss=[!k&&'OPENAI_API_KEY',!m&&'MODEL_NAME'].filter(Boolean);
+  $('#eInput').disabled=$('#eSend').disabled=!!miss.length;
+  $('#eInput').placeholder=miss.length?'Ô nhập liệu bị khóa':'Nhập yêu cầu gửi tới agent…';
+  $('#eNote').className='note '+(miss.length?'bad':'ok');
+  $('#eNote').innerHTML=miss.length?`<b>Thiếu ${miss.join(', ')}.</b> Giao diện hiển thị cảnh báo, khóa ô nhập liệu và ứng dụng không gọi model.`:'Các biến bắt buộc đã đầy đủ; ô nhập liệu được mở.';
+  $('#ePre').textContent=miss.length?'load_settings() trả về (None, '+JSON.stringify(miss)+')\n# không khởi tạo model, không gọi provider':
+`load_settings() trả về Settings(...)
+ChatOpenAI(
+  model=MODEL_NAME,
+  api_key=OPENAI_API_KEY${b?',\n  base_url=OPENAI_BASE_URL':''}
+)`;
+}
+['#eKey','#eModel','#eBase'].forEach(i=>$(i).onchange=renderEnv);renderEnv();
+
+/* nav highlight */
+const links=$$('#nav a');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-30% 0px -60% 0px'});
+$$('section').forEach(s=>io.observe(s));
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "shoe_size": {
+    "value": "EU 40",
+    "source": "chat 2026-12-08",
+    "date": "2026-12-11"
+  },
+  "style": {
+    "value": "running shoes",
+    "source": "chat 2026-12-01",
+    "date": "2026-12-11"
+  }
+}

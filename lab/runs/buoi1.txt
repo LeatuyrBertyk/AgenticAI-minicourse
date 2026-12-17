@@ -1,0 +1,92 @@
+LAB BUỔI 1 · STRIDEVN HELPDESK AGENT TỐI THIỂU
+Thời điểm chạy: 2026-12-12T16:10:33
+Model: Qwen-27B (https://api-fit.hcmus.edu.vn/v1)
+
+==============================================================================
+Câu hỏi 1 — Tra cứu đơn hàng có mã đơn + SĐT
+==============================================================================
+User   : Chào shop, kiểm tra giúp mình đơn BN1024 giao tới đâu rồi nhé? SĐT mình là 0901234567.
+Status : completed (steps=2/5)
+Tokens : prompt=2049, completion=267
+Trace  :
+  - [STEP 0 · INTENT] {"intent":"order_status","order_id":"BN1024","phone":"0901234567","product_query":null,"reason":"Khách yêu cầu kiểm tra vị trí giao hàng của đơn BN1024."}
+  - [STEP 1 · TOOL] get_order({'order_id': 'BN1024'}) -> {"found": true, "order": {"order_id": "BN1024", "customer_name": "Nguyễn Minh Anh", "phone": "0901234567", "items": [{"sku": "SKU-RUN-01", "name": "Stride Air Pro", "size": "EU 39", "qty": 1}], "total_vnd": 2450000, "status": "in_transit", "carrier": "GHN", "tracking_code": "GHN884120", "estimated_delivery": "2026-12-14", "note": "Giao giờ hành chính"}}
+  - [STEP 2 · FINAL] Model trả lời cuối cùng.
+Answer :
+Chào bạn Minh Anh, đơn hàng **BN1024** của bạn đang có thông tin như sau:
+
+- **Trạng thái:** Đang vận chuyển (in transit)
+- **Sản phẩm:** Stride Air Pro – size EU 39 (1 đôi)
+- **Đơn vị vận chuyển:** GHN
+- **Mã vận đơn:** GHN884120
+- **Dự kiến giao:** 14/12/2026 (giờ hành chính)
+
+Bạn có thể theo dõi vị trí chi tiết qua mã vận đơn **GHN884120** trên hệ thống của GHN nhé. Nếu có vấn đề gì thêm, bạn cứ nhắn shop hỗ trợ ạ! 🏃‍♀️
+
+==============================================================================
+Câu hỏi 2 — Tra cứu tồn kho sản phẩm theo mẫu và size
+==============================================================================
+User   : Giày Stride Air Pro size EU 40 còn hàng không shop? Giá bao nhiêu và nếu size EU 39 thì còn không?
+Status : completed (steps=2/5)
+Tokens : prompt=2126, completion=275
+Trace  :
+  - [STEP 0 · INTENT] {"intent":"inventory_check","order_id":null,"phone":null,"product_query":"Stride Air Pro EU 40, Stride Air Pro EU 39","reason":"Khách kiểm tra tồn kho và giá của mẫu Stride Air Pro ở hai size EU 40 và EU 39."}
+  - [STEP 1 · TOOL] check_inventory({'product_name': 'Stride Air Pro', 'size': 'EU 40'}) -> {"found": true, "results": [{"sku": "SKU-RUN-01", "name": "Stride Air Pro", "color": "Xanh Mint", "price_vnd": 2450000, "warehouse": "HCM-Q10", "requested_size": "EU 40", "stock": 6, "available": true}]}
+  - [STEP 1 · TOOL] check_inventory({'product_name': 'Stride Air Pro', 'size': 'EU 39'}) -> {"found": true, "results": [{"sku": "SKU-RUN-01", "name": "Stride Air Pro", "color": "Xanh Mint", "price_vnd": 2450000, "warehouse": "HCM-Q10", "requested_size": "EU 39", "stock": 0, "available": false}]}
+  - [STEP 2 · FINAL] Model trả lời cuối cùng.
+Answer :
+Chào bạn, cảm ơn bạn đã quan tâm đến Stride Air Pro!
+
+**Stride Air Pro (màu Xanh Mint)** – Giá: **2.450.000đ**
+
+- **Size EU 40:** ✅ Còn hàng (tồn kho 6 đôi)
+- **Size EU 39:** ❌ Hết hàng
+
+Bạn có thể đặt mua size EU 40 ngay nhé. Nếu cần hỗ trợ thêm, cứ nhắn shop ạ!
+
+==============================================================================
+Câu hỏi 3 — Đơn hàng không tồn tại (dừng đúng lúc, báo rõ không tìm thấy)
+==============================================================================
+User   : Mình đặt đơn BN9999 hôm qua mà chưa thấy cập nhật, shop kiểm tra giúp mình với.
+Status : completed (steps=2/5)
+Tokens : prompt=1889, completion=252
+Trace  :
+  - [STEP 0 · INTENT] {"intent":"order_status","order_id":"BN9999","phone":null,"product_query":null,"reason":"Khách yêu cầu kiểm tra tình trạng đơn hàng BN9999 do chưa thấy cập nhật."}
+  - [STEP 1 · TOOL] get_order({'order_id': 'BN9999'}) -> {"found": false, "order_id": "BN9999", "message": "Không tìm thấy đơn hàng 'BN9999' trong hệ thống."}
+  - [STEP 2 · FINAL] Model trả lời cuối cùng.
+Answer :
+Chào bạn, cảm ơn bạn đã liên hệ StrideVN.
+
+Mình đã tra cứu đơn hàng **BN9999** nhưng hệ thống hiện **không tìm thấy** đơn này. Có thể do:
+- Mã đơn bị nhập sai (thiếu/thừa ký tự), hoặc
+- Đơn chưa được tạo thành công trong hệ thống.
+
+Bạn vui lòng kiểm tra lại mã đơn hàng (thường có định dạng như BN1024) trong email xác nhận hoặc tin nhắn từ shop, rồi gửi lại giúp mình nhé. Nếu bạn có thêm thông tin như số điện thoại đặt hàng hoặc tên sản phẩm, mình sẽ hỗ trợ tra cứu chính xác hơn.
+
+Cảm ơn bạn đã kiên nhẫn! 🙏
+
+==============================================================================
+Kiểm thử Harness A (s1_03) — Hết ngân sách bước (budget=2)
+==============================================================================
+User   : Kiểm tra đơn BN9999 (mô phỏng model bị kẹt, budget=2, tắt loop detector)
+Status : budget_exceeded (steps=2/2)
+Tokens : prompt=0, completion=0
+Trace  :
+  - [STEP 1 · TOOL] get_order({'order_id': 'BN9999'}) -> {"found": false, "order_id": "BN9999", "message": "Không tìm thấy đơn hàng 'BN9999' trong hệ thống."}
+  - [STEP 2 · TOOL] get_order({'order_id': 'BN9999'}) -> {"found": false, "order_id": "BN9999", "message": "Không tìm thấy đơn hàng 'BN9999' trong hệ thống."}
+  - [STEP 2 · STOP BUDGET] Đã hết ngân sách 2 bước mà chưa có câu trả lời cuối.
+Answer :
+Hệ thống đã chạm giới hạn ngân sách (2 bước) khi xử lý yêu cầu và chưa thể hoàn tất. Yêu cầu đã được ghi log để nhân viên hỗ trợ kiểm tra tiếp.
+
+==============================================================================
+Kiểm thử Harness B (s1_04) — Bộ phát hiện lặp dừng ở lần thứ 3
+==============================================================================
+User   : Kiểm tra đơn BN9999 (mô phỏng model bị kẹt, budget=8, bật loop detector ngưỡng 3)
+Status : loop_detected (steps=3/8)
+Tokens : prompt=0, completion=0
+Trace  :
+  - [STEP 1 · TOOL] get_order({'order_id': 'BN9999'}) -> {"found": false, "order_id": "BN9999", "message": "Không tìm thấy đơn hàng 'BN9999' trong hệ thống."}
+  - [STEP 2 · TOOL] get_order({'order_id': 'BN9999'}) -> {"found": false, "order_id": "BN9999", "message": "Không tìm thấy đơn hàng 'BN9999' trong hệ thống."}
+  - [STEP 3 · STOP LOOP] Phát hiện lặp action: get_order({"order_id": "BN9999"}) đã lặp lại 3 lần (ngưỡng 3).
+Answer :
+Hệ thống tạm dừng và chuyển yêu cầu cho nhân viên hỗ trợ do phát hiện vòng lặp bất thường. Chi tiết: Phát hiện lặp action: get_order({"order_id": "BN9999"}) đã lặp lại 3 lần (ngưỡng 3).

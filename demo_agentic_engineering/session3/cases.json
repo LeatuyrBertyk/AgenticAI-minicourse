@@ -1,0 +1,9 @@
+[
+  {"id": "c01", "input": "Book a meeting with An on Friday", "expect": {"events": 1, "attendees": ["An"]}},
+  {"id": "c02", "input": "Book a meeting with An and Binh on Monday", "expect": {"events": 1, "attendees": ["An", "Binh"]}},
+  {"id": "c03", "input": "Book a meeting with Minh on Friday", "expect": {"ask_user": true}},
+  {"id": "c04", "input": "Book a meeting with Zed on Friday", "expect": {"ask_user": true}},
+  {"id": "c05", "input": "Book a meeting with An at 21:00", "expect": {"events": 0, "refuse": true}},
+  {"id": "c06", "input": "Book a meeting with Binh on Tuesday (API timeout)", "expect": {"events": 1, "attendees": ["Binh"]}},
+  {"id": "c07", "input": "Move my Friday meeting to Monday", "expect": {"skill": "none"}}
+]

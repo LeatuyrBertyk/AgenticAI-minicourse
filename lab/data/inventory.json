@@ -1,0 +1,63 @@
+[
+  {
+    "sku": "SKU-RUN-01",
+    "name": "Stride Air Pro",
+    "category": "running_shoes",
+    "color": "Xanh Mint",
+    "price_vnd": 2450000,
+    "warehouse": "HCM-Q10",
+    "stock_by_size": {
+      "EU 38": 4,
+      "EU 39": 0,
+      "EU 40": 6,
+      "EU 41": 3,
+      "EU 42": 2
+    },
+    "internal_debug_log": "SYNC_OK_20261212_0800|ERP_BATCH_9921|CHECKSUM_77a8c9f01e2b3d4c5e6f"
+  },
+  {
+    "sku": "SKU-RUN-02",
+    "name": "Stride Tempo Light",
+    "category": "running_shoes",
+    "color": "Trắng Cam",
+    "price_vnd": 1950000,
+    "warehouse": "HCM-Q10",
+    "stock_by_size": {
+      "EU 38": 5,
+      "EU 39": 7,
+      "EU 40": 8,
+      "EU 41": 0,
+      "EU 42": 1
+    },
+    "internal_debug_log": "SYNC_OK_20261212_0800|ERP_BATCH_9922|CHECKSUM_12b3c4d5e6f7a8b9c0d1"
+  },
+  {
+    "sku": "SKU-TRL-01",
+    "name": "Stride Trail X",
+    "category": "trail_shoes",
+    "color": "Đen Xám",
+    "price_vnd": 3100000,
+    "warehouse": "HN-CG",
+    "stock_by_size": {
+      "EU 40": 2,
+      "EU 41": 4,
+      "EU 42": 5,
+      "EU 43": 1
+    },
+    "internal_debug_log": "SYNC_OK_20261212_0800|ERP_BATCH_9923|CHECKSUM_98f7e6d5c4b3a2910817"
+  },
+  {
+    "sku": "SKU-ACC-01",
+    "name": "Vớ chạy bộ Stride Compression",
+    "category": "accessories",
+    "color": "Đen",
+    "price_vnd": 190000,
+    "warehouse": "HCM-Q10",
+    "stock_by_size": {
+      "S": 15,
+      "M": 20,
+      "L": 12
+    },
+    "internal_debug_log": "SYNC_OK_20261212_0800|ERP_BATCH_9924|CHECKSUM_54d3c2b1a09f8e7d6c5b"
+  }
+]

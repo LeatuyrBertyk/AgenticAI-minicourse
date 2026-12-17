@@ -1,0 +1,379 @@
+LAB BUỔI 2 · STRIDEVN HELPDESK AGENT (MEMORY · COMPACTION · TOOL CONTRACT)
+Thời điểm chạy: 2026-12-12T16:12:20
+Model: Qwen-27B (https://api-fit.hcmus.edu.vn/v1)
+
+==============================================================================
+PHẦN 1 · PHIÊN 1 (session-1): LƯU FACT, CẬP NHẬT FACT, TẠO TICKET & COMPACTION
+==============================================================================
+------------------------------------------------------------------------------
+[session-1 · Turn 1] status=completed | steps=2 | tokens(in=4081, out=377) | est_active_ctx=865
+------------------------------------------------------------------------------
+User  : Chào shop, mình là Nguyễn Minh Anh (SĐT 0901234567). Mình hay mua giày chạy bộ (running_shoes), thường đi size EU 39. Hôm nay mình hơi bực vì đợi đơn 1024 mãi chưa thấy tới, shop kiểm tra giúp mình đơn 1024 với!
+Trace :
+  - [MEMORY · CREATED] customer_name=Nguyễn Minh Anh (source=session-1, date=2026-12-12, ephemeral=False)
+  - [MEMORY · CREATED] shoe_size=EU 39 (source=session-1, date=2026-12-12, ephemeral=False)
+  - [MEMORY · CREATED] preferred_style=running_shoes (source=session-1, date=2026-12-12, ephemeral=False)
+  - [MEMORY · CREATED] temp_mood=annoyed (source=session-1, date=2026-12-12, ephemeral=True)
+  - [MEMORY · INJECT] Đã nạp 3 fact chọn lọc: preferred_style=running_shoes, shoe_size=EU 39, customer_name=Nguyễn Minh Anh
+  - [STEP 1 · TOOL] shop_get_order_status({'order_id': 'BN1024'}) -> {"ok": true, "order_id": "BN1024", "customer_name": "Nguyễn Minh Anh", "phone": "0901234567", "status": "in_transit", "items": [{"sku": "SKU-RUN-01", "name": "Stride Air Pro", "size": "EU 39", "qty": 1}], "total_vnd": 2450000, "carrier": "GHN", "tracking_code": "GHN884120", "estimated_delivery": "2026-12-14", "delivered_at": null, "note": "Giao giờ hành chính"}
+  - [STEP 2 · FINAL] Model hoàn tất trả lời.
+Agent :
+Chị Minh Anh ơi, em đã kiểm tra đơn **BN1024** cho chị rồi ạ:
+
+- **Trạng thái:** Đang vận chuyển (in_transit)
+- **Sản phẩm:** Stride Air Pro — size EU 39 (1 đôi)
+- **Đơn vị vận chuyển:** GHN — mã tracking **GHN884120**
+- **Ngày giao dự kiến:** 14/12/2026 (giao giờ hành chính)
+- **Tổng tiền:** 2.450.000đ
+
+Đơn của chị đang được GHN vận chuyển và dự kiến giao trong ngày mai (14/12). Chị có thể theo dõi thêm qua mã tracking GHN884120.
+
+Nếu quá ngày dự kiến mà đơn vẫn chưa tới, chị cứ nhắn em để em tạo phiếu hỗ trợ nhắc GHN giúp chị nhé! 😊
+
+------------------------------------------------------------------------------
+[session-1 · Turn 2] status=completed | steps=2 | tokens(in=5766, out=713) | est_active_ctx=1337
+------------------------------------------------------------------------------
+User  : Cảm ơn shop. Mình thường chỉ nhận hàng được vào giờ hành chính thôi. Nhân tiện shop kiểm tra tồn kho mẫu Stride Air Pro và Stride Tempo Light giúp mình xem có những size nào còn nhé.
+Trace :
+  - [MEMORY · CREATED] preferred_delivery=giờ hành chính (source=session-1, date=2026-12-12, ephemeral=False)
+  - [MEMORY · INJECT] Đã nạp 3 fact chọn lọc: shoe_size=EU 39, preferred_style=running_shoes, customer_name=Nguyễn Minh Anh
+  - [STEP 1 · TOOL] shop_check_inventory({'product_query': 'Stride Air Pro'}) -> {"ok": true, "count": 1, "total_matched": 1, "has_more": false, "items": [{"sku": "SKU-RUN-01", "name": "Stride Air Pro", "color": "Xanh Mint", "price_vnd": 2450000, "warehouse": "HCM-Q10", "available_sizes": {"EU 38": 4, "EU 40": 6, "EU 41": 3, "EU 42": 2}, "out_of_stock_sizes": ["EU 39"]}]}
+  - [STEP 1 · TOOL] shop_check_inventory({'product_query': 'Stride Tempo Light'}) -> {"ok": true, "count": 1, "total_matched": 1, "has_more": false, "items": [{"sku": "SKU-RUN-02", "name": "Stride Tempo Light", "color": "Trắng Cam", "price_vnd": 1950000, "warehouse": "HCM-Q10", "available_sizes": {"EU 38": 5, "EU 39": 7, "EU 40": 8, "EU 42": 1}, "out_of_stock_sizes": ["EU 41"]}]}
+  - [STEP 2 · FINAL] Model hoàn tất trả lời.
+  - [COMPACTION] msgs 9 -> 6, est_tokens 1048 -> 868 | checkpoint={"goal": "Kiểm tra trạng thái đơn hàng BN1024 do khách hàng lo lắng về thời gian giao hàng.", "current_state": "Đã xác minh và cung cấp thông tin đơn hàng cho khách. Đơn đang trong quá trình vận chuyển (in_transit), dự kiến giao ngày 14/12/2026.", "constraints": ["Khách hàng: Nguyễn Minh Anh (SĐT: 0901234567)", "Sản phẩm: Giày chạy bộ (running_shoes), size EU 39", "Yêu cầu giao hàng: Giờ hành chính"], "findings": ["Mã đơn: BN1024", "Trạng thái: in_transit", "Sản phẩm: Stride Air Pro (SKU-RUN-01), size EU 39, số lượng 1", "Đơn vị vận chuyển: GHN", "Mã tracking: GHN884120", "Ngày giao dự kiến: 2026-12-14", "Tổng tiền: 2.450.000 VND"], "failed_attempts": [], "next_action": "Chờ phản hồi từ khách hàng. Nếu quá ngày 14/12/2026 đơn chưa tới, cần liên hệ GHN để kiểm tra lại mã tracking GHN884120."}
+Agent :
+Chị Minh Anh ơi, đây là tình hình tồn kho 2 mẫu ạ:
+
+**1. Stride Air Pro** (SKU-RUN-01) — Xanh Mint — 2.450.000đ
+- Còn hàng: EU 38 (4), EU 40 (6), EU 41 (3), EU 42 (2)
+- ⚠️ **EU 39 (size của chị) đã hết hàng**
+
+**2. Stride Tempo Light** (SKU-RUN-02) — Trắng Cam — 1.950.000đ
+- Còn hàng: EU 38 (5), **EU 39 (7)**, EU 40 (8), EU 42 (1)
+- Hết hàng: EU 41
+
+**Tóm lại cho size EU 39 của chị:**
+- Stride Air Pro: ❌ hết size 39
+- Stride Tempo Light: ✅ còn 7 đôi size 39
+
+Nếu chị muốn, em có thể đặt giúp đôi **Stride Tempo Light size EU 39** luôn nhé? Hoặc nếu chị vẫn muốn Air Pro, em có thể tạo phiếu để shop thông báo khi có hàng lại size 39. Chị chọn hướng nào ạ? 😊
+
+------------------------------------------------------------------------------
+[session-1 · Turn 3] status=completed | steps=2 | tokens(in=7332, out=863) | est_active_ctx=1333
+------------------------------------------------------------------------------
+User  : À mình mới đo lại chân thì đi size EU 40 mới thoải mái chứ EU 39 hơi chật. Còn đơn BN1024 mình muốn shop tạo giúp 1 phiếu hỗ trợ (ticket) ưu tiên cao nhóm delivery_issue để nhắc GHN giao đúng giờ hành chính nhé.
+Trace :
+  - [MEMORY · UPDATED] shoe_size=EU 40 (source=session-1, date=2026-12-12, ephemeral=False) (superseded=['F002(EU 39)'])
+  - [MEMORY · UNCHANGED] preferred_delivery=giờ hành chính (source=session-1, date=2026-12-12, ephemeral=False)
+  - [MEMORY · INJECT] Đã nạp 4 fact chọn lọc: preferred_delivery=giờ hành chính, shoe_size=EU 40, customer_name=Nguyễn Minh Anh, preferred_style=running_shoes
+  - [STEP 1 · TOOL] shop_create_ticket({'customer_phone': '0901234567', 'category': 'delivery_issue', 'summary': 'Đơn BN1024 (GHN, tracking GHN884120) dự kiến giao 14/12/2026. Khách Nguyễn Minh Anh yêu cầu nhắc GHN giao đúng giờ hành chính.', 'idempotency_key': 'BN1024-delivery_issue-20261212', 'order_id': 'BN1024', 'priority': 'high'}) -> {"ok": true, "idempotent_replay": false, "ticket_id": "TK1001", "order_id": "BN1024", "category": "delivery_issue", "priority": "high", "status": "open_reversible", "created_at": "2026-12-12T16:12:53"}
+  - [STEP 2 · FINAL] Model hoàn tất trả lời.
+  - [COMPACTION] msgs 9 -> 5, est_tokens 1149 -> 847 | checkpoint={"goal": "Tiếp tục hỗ trợ khách hàng StrideVN", "current_state": "Đã nén lịch sử hội thoại cũ.", "constraints": [], "findings": ["- assistant [tool_calls]: shop_check_inventory({\"product_query\": \"Stride Air Pro\"}), shop_check_inventory({\"product_query\": \"Stride Tempo Light\"})", "- tool: {\"ok\": true, \"count\": 1, \"total_matched\": 1, \"has_more\": false, \"items\": [{\"sku\": \"SKU-RUN-01\", \"name\": \"Stride Air Pro\", \"color\": \"Xanh Mint\", \"price_v", "- tool: {\"ok\": true, \"count\": 1, \"total_matched\": 1, \"has_more\": false, \"items\": [{\"sku\": \"SKU-RUN-02\", \"name\": \"Stride Tempo Light\", \"color\": \"Trắng Cam\", \"pri", "- assistant: Chị Minh Anh ơi, đây là tình hình tồn kho 2 mẫu ạ:\n\n**1. Stride Air Pro** (SKU-RUN-01) — Xanh Mint — 2.450.000đ\n- Còn hàng: EU 38 (4), EU 40 (6), E"], "failed_attempts": [], "next_action": "Trả lời câu hỏi tiếp theo của khách dựa trên thông tin đã có."}
+Agent :
+Xong rồi ạ! Em đã tạo phiếu hỗ trợ thành công:
+
+**📋 Phiếu hỗ trợ TK1001**
+- **Đơn hàng:** BN1024 (GHN, tracking GHN884120)
+- **Nhóm:** delivery_issue
+- **Ưu tiên:** Cao (high)
+- **Trạng thái:** open_reversible
+- **Nội dung:** Nhắc GHN giao đúng giờ hành chính, dự kiến 14/12/2026
+
+Nhân viên StrideVN sẽ theo dõi và liên hệ GHN để đảm bảo giao hàng đúng khung giờ hành chính cho chị.
+
+**Tóm tắt cập nhật cho chị:**
+- ✅ Size mới: **EU 40** (đã ghi nhận)
+- ✅ Phiếu TK1001 đã tạo, ưu tiên cao
+- 📦 Đơn BN1024 đang in_transit, dự kiến giao 14/12/2026
+
+Nếu quá ngày 14/12 đơn chưa tới, chị cứ nhắn em để em kiểm tra lại mã tracking GHN884120 nhé. Còn gì khác em hỗ trợ thêm không ạ? 😊
+
+------------------------------------------------------------------------------
+[session-1 · Turn 4] status=completed | steps=2 | tokens(in=6871, out=451) | est_active_ctx=1028
+------------------------------------------------------------------------------
+User  : Ok cảm ơn shop! Nhắc lại ngắn gọn giúp mình mã ticket vừa tạo và đôi Stride Air Pro size mới của mình còn bao nhiêu đôi nhé.
+Trace :
+  - [MEMORY · INJECT] Đã nạp 4 fact chọn lọc: preferred_delivery=giờ hành chính, shoe_size=EU 40, customer_name=Nguyễn Minh Anh, preferred_style=running_shoes
+  - [STEP 1 · TOOL] shop_check_inventory({'product_query': 'Stride Air Pro', 'size': 'EU 40'}) -> {"ok": true, "count": 1, "total_matched": 1, "has_more": false, "items": [{"sku": "SKU-RUN-01", "name": "Stride Air Pro", "color": "Xanh Mint", "price_vnd": 2450000, "warehouse": "HCM-Q10", "size": "EU 40", "stock": 6, "available": true, "other_available_sizes": ["EU 38", "EU 41", "EU 42"]}]}
+  - [STEP 2 · FINAL] Model hoàn tất trả lời.
+  - [COMPACTION] msgs 8 -> 5, est_tokens 837 -> 533 | checkpoint={"goal": "Xác nhận size giày mới và tạo ticket ưu tiên cao cho đơn hàng BN1024 để nhắc GHN giao đúng giờ hành chính.", "current_state": "Đã tạo thành công ticket TK1001 và ghi nhận size EU 40. Đã gửi thông tin xác nhận cho khách hàng.", "constraints": ["Size giày phù hợp: EU 40 (khách xác nhận EU 39 chật)", "Yêu cầu giao hàng: Đúng giờ hành chính", "Đơn hàng liên quan: BN1024 (GHN, tracking GHN884120)"], "findings": ["Ticket ID: TK1001", "Trạng thái ticket: open_reversible", "Ưu tiên ticket: high", "Nhóm ticket: delivery_issue", "Thời gian tạo ticket: 2026-12-12T16:12:53", "Dự kiến giao hàng: 14/12/2026"], "failed_attempts": [], "next_action": "Chờ phản hồi tiếp theo từ khách hàng hoặc theo dõi trạng thái ticket TK1001."}
+Agent :
+Dạ, tóm tắt nhanh cho chị:
+
+- **Mã ticket:** **TK1001** (đơn BN1024, ưu tiên cao, nhóm delivery_issue)
+- **Stride Air Pro size EU 40:** còn **6 đôi** (Xanh Mint, 2.450.000đ, kho HCM-Q10) — còn hàng thoải mái ạ!
+
+Chị yên tâm, size mới của mình còn đủ hàng. Cần gì thêm cứ nhắn em nhé! 😊
+
+[TRẠNG THÁI data/memory.json SAU PHIÊN 1]
+[
+  {
+    "fact_id": "F001",
+    "key": "customer_name",
+    "value": "Nguyễn Minh Anh",
+    "tags": [
+      "profile",
+      "customer",
+      "greeting",
+      "order",
+      "ticket",
+      "shoe"
+    ],
+    "source": "session-1",
+    "date": "2026-12-12",
+    "ephemeral": false,
+    "status": "active",
+    "replaced_by": null
+  },
+  {
+    "fact_id": "F002",
+    "key": "shoe_size",
+    "value": "EU 39",
+    "tags": [
+      "shoe",
+      "size",
+      "inventory",
+      "stock",
+      "exchange",
+      "giày",
+      "cỡ",
+      "đổi",
+      "mua"
+    ],
+    "source": "session-1",
+    "date": "2026-12-12",
+    "ephemeral": false,
+    "status": "superseded",
+    "replaced_by": "F006",
+    "replaced_at": "2026-12-12",
+    "replaced_source": "session-1"
+  },
+  {
+    "fact_id": "F003",
+    "key": "preferred_style",
+    "value": "running_shoes",
+    "tags": [
+      "shoe",
+      "style",
+      "running",
+      "trail",
+      "inventory",
+      "giày",
+      "chạy",
+      "mua"
+    ],
+    "source": "session-1",
+    "date": "2026-12-12",
+    "ephemeral": false,
+    "status": "active",
+    "replaced_by": null
+  },
+  {
+    "fact_id": "F004",
+    "key": "temp_mood",
+    "value": "annoyed",
+    "tags": [
+      "ephemeral",
+      "mood"
+    ],
+    "source": "session-1",
+    "date": "2026-12-12",
+    "ephemeral": true,
+    "status": "active",
+    "replaced_by": null
+  },
+  {
+    "fact_id": "F005",
+    "key": "preferred_delivery",
+    "value": "giờ hành chính",
+    "tags": [
+      "delivery",
+      "order",
+      "ship",
+      "giao",
+      "đơn",
+      "ticket",
+      "vận chuyển"
+    ],
+    "source": "session-1",
+    "date": "2026-12-12",
+    "ephemeral": false,
+    "status": "active",
+    "replaced_by": null,
+    "last_confirmed_date": "2026-12-12"
+  },
+  {
+    "fact_id": "F006",
+    "key": "shoe_size",
+    "value": "EU 40",
+    "tags": [
+      "shoe",
+      "size",
+      "inventory",
+      "stock",
+      "exchange",
+      "giày",
+      "cỡ",
+      "đổi",
+      "mua"
+    ],
+    "source": "session-1",
+    "date": "2026-12-12",
+    "ephemeral": false,
+    "status": "active",
+    "replaced_by": null
+  }
+]
+
+==============================================================================
+PHẦN 2 · PHIÊN 2 (session-2): TIẾN TRÌNH MỚI — CHỨNG MINH NHỚ FACT & QUÊN FACT NGẮN HẠN
+==============================================================================
+[KHỞI TẠO PHIÊN 2] Đã quên có chủ đích 1 fact ngắn hạn (ephemeral): [{"fact_id": "F004", "key": "temp_mood", "value": "annoyed", "tags": ["ephemeral", "mood"], "source": "session-1", "date": "2026-12-12", "ephemeral": true, "status": "active", "replaced_by": null}]
+
+------------------------------------------------------------------------------
+[session-2 · Turn 1] status=completed | steps=2 | tokens(in=4278, out=334) | est_active_ctx=1047
+------------------------------------------------------------------------------
+User  : Chào shop, mình quay lại đây (SĐT 0901234567). Hôm nay mình muốn mua thêm một đôi giày chạy bộ đúng size của mình, shop kiểm tra giúp Stride Air Pro và Stride Tempo Light còn size của mình không và lưu ý khung giờ giao giúp mình nhé?
+Trace :
+  - [MEMORY · INJECT] Đã nạp 4 fact chọn lọc: preferred_style=running_shoes, shoe_size=EU 40, preferred_delivery=giờ hành chính, customer_name=Nguyễn Minh Anh
+  - [STEP 1 · TOOL] shop_check_inventory({'product_query': 'Stride Air Pro', 'size': 'EU 40'}) -> {"ok": true, "count": 1, "total_matched": 1, "has_more": false, "items": [{"sku": "SKU-RUN-01", "name": "Stride Air Pro", "color": "Xanh Mint", "price_vnd": 2450000, "warehouse": "HCM-Q10", "size": "EU 40", "stock": 6, "available": true, "other_available_sizes": ["EU 38", "EU 41", "EU 42"]}]}
+  - [STEP 1 · TOOL] shop_check_inventory({'product_query': 'Stride Tempo Light', 'size': 'EU 40'}) -> {"ok": true, "count": 1, "total_matched": 1, "has_more": false, "items": [{"sku": "SKU-RUN-02", "name": "Stride Tempo Light", "color": "Trắng Cam", "price_vnd": 1950000, "warehouse": "HCM-Q10", "size": "EU 40", "stock": 8, "available": true, "other_available_sizes": ["EU 38", "EU 39", "EU 42"]}]}
+  - [STEP 2 · FINAL] Model hoàn tất trả lời.
+Agent :
+Cả 2 mẫu đều còn size EU 40 cho chị Minh Anh ạ:
+
+**1. Stride Air Pro** (SKU-RUN-01)
+- Màu: Xanh Mint
+- Giá: 2.450.000₫
+- Tồn kho size EU 40: 6 đôi ✅
+- Kho: HCM-Q10
+
+**2. Stride Tempo Light** (SKU-RUN-02)
+- Màu: Trắng Cam
+- Giá: 1.950.000₫
+- Tồn kho size EU 40: 8 đôi ✅
+- Kho: HCM-Q10
+
+**Về khung giờ giao:** Em đã ghi nhận chị muốn nhận hàng **giờ hành chính** (8h–17h). Khi đặt đơn, em sẽ ghi chú yêu cầu này để đơn vị vận chuyển giao đúng khung giờ cho chị.
+
+Chị muốn đặt mẫu nào (hoặc cả 2) để em hỗ trợ tiếp ạ?
+
+[TRẠNG THÁI data/memory.json SAU PHIÊN 2]
+[
+  {
+    "fact_id": "F001",
+    "key": "customer_name",
+    "value": "Nguyễn Minh Anh",
+    "tags": [
+      "profile",
+      "customer",
+      "greeting",
+      "order",
+      "ticket",
+      "shoe"
+    ],
+    "source": "session-1",
+    "date": "2026-12-12",
+    "ephemeral": false,
+    "status": "active",
+    "replaced_by": null
+  },
+  {
+    "fact_id": "F002",
+    "key": "shoe_size",
+    "value": "EU 39",
+    "tags": [
+      "shoe",
+      "size",
+      "inventory",
+      "stock",
+      "exchange",
+      "giày",
+      "cỡ",
+      "đổi",
+      "mua"
+    ],
+    "source": "session-1",
+    "date": "2026-12-12",
+    "ephemeral": false,
+    "status": "superseded",
+    "replaced_by": "F006",
+    "replaced_at": "2026-12-12",
+    "replaced_source": "session-1"
+  },
+  {
+    "fact_id": "F003",
+    "key": "preferred_style",
+    "value": "running_shoes",
+    "tags": [
+      "shoe",
+      "style",
+      "running",
+      "trail",
+      "inventory",
+      "giày",
+      "chạy",
+      "mua"
+    ],
+    "source": "session-1",
+    "date": "2026-12-12",
+    "ephemeral": false,
+    "status": "active",
+    "replaced_by": null
+  },
+  {
+    "fact_id": "F005",
+    "key": "preferred_delivery",
+    "value": "giờ hành chính",
+    "tags": [
+      "delivery",
+      "order",
+      "ship",
+      "giao",
+      "đơn",
+      "ticket",
+      "vận chuyển"
+    ],
+    "source": "session-1",
+    "date": "2026-12-12",
+    "ephemeral": false,
+    "status": "active",
+    "replaced_by": null,
+    "last_confirmed_date": "2026-12-12"
+  },
+  {
+    "fact_id": "F006",
+    "key": "shoe_size",
+    "value": "EU 40",
+    "tags": [
+      "shoe",
+      "size",
+      "inventory",
+      "stock",
+      "exchange",
+      "giày",
+      "cỡ",
+      "đổi",
+      "mua"
+    ],
+    "source": "session-1",
+    "date": "2026-12-12",
+    "ephemeral": false,
+    "status": "active",
+    "replaced_by": null
+  }
+]
+
+==============================================================================
+PHẦN 3 · KIỂM CHỨNG TOOL CONTRACT, IDEMPOTENCY & CẮT GỌN CONTEXT
+==============================================================================
+1) Gọi sai định dạng mã đơn shop_get_order_status('1024'):
+   {"ok": false, "error_type": "param_error", "error": "invalid_order_id", "received": "1024", "hint": "Mã đơn hàng phải theo định dạng BN + 4 chữ số, ví dụ 'BN1024'. Hãy chuẩn hoá mã đơn rồi gọi lại shop_get_order_status."}
+2) Gọi sai định dạng size shop_check_inventory('Stride Air Pro', size='40'):
+   {"ok": false, "error_type": "param_error", "error": "invalid_size_format", "received": "40", "hint": "Size giày phải có tiền tố 'EU ', ví dụ 'EU 40'. Hãy sửa tham số size và gọi lại."}
+3) Gọi shop_create_ticket lần 1 (idempotency_key='CHECK-BN1024-IDEM-DEMO'):
+   {"ok": true, "idempotent_replay": false, "ticket_id": "TK1002", "order_id": "BN1024", "category": "delivery_issue", "priority": "normal", "status": "open_reversible", "created_at": "2026-12-12T16:13:32"}
+4) Gọi lại shop_create_ticket lần 2 cùng idempotency_key (chống tạo trùng):
+   {"ok": true, "idempotent_replay": true, "ticket_id": "TK1002", "status": "open_reversible", "priority": "normal", "summary": "Kiểm thử idempotency_key cho đơn BN1024", "note": "Ticket với idempotency_key này đã tồn tại; trả lại bản ghi cũ, không tạo trùng."}
+5) Cắt gọn observation khi kết quả tool vượt 500 ký tự (was_truncated=True, len=528):
+   {"ok": true, "truncated": true, "preview": "{\"ok\": true, \"items\": [{\"sku\": \"SKU-TEST-00\", \"name\": \"Mẫu giày test 0\", \"desc\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}, {\"sku\": \"SKU-TEST-01\", \"name\": \"Mẫ...[TRUNCATED]", "hint": "Kết quả gốc vượt giới hạn Context và đã được cắt gọn."}

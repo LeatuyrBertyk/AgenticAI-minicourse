@@ -1,0 +1,106 @@
+{
+  "0901234567": [
+    {
+      "fact_id": "F001",
+      "key": "customer_name",
+      "value": "Nguyễn Minh Anh",
+      "tags": [
+        "profile",
+        "customer",
+        "greeting",
+        "order",
+        "ticket",
+        "shoe"
+      ],
+      "source": "session-1",
+      "date": "2026-12-12",
+      "ephemeral": false,
+      "status": "active",
+      "replaced_by": null
+    },
+    {
+      "fact_id": "F002",
+      "key": "shoe_size",
+      "value": "EU 39",
+      "tags": [
+        "shoe",
+        "size",
+        "inventory",
+        "stock",
+        "exchange",
+        "giày",
+        "cỡ",
+        "đổi",
+        "mua"
+      ],
+      "source": "session-1",
+      "date": "2026-12-12",
+      "ephemeral": false,
+      "status": "superseded",
+      "replaced_by": "F006",
+      "replaced_at": "2026-12-12",
+      "replaced_source": "session-1"
+    },
+    {
+      "fact_id": "F003",
+      "key": "preferred_style",
+      "value": "running_shoes",
+      "tags": [
+        "shoe",
+        "style",
+        "running",
+        "trail",
+        "inventory",
+        "giày",
+        "chạy",
+        "mua"
+      ],
+      "source": "session-1",
+      "date": "2026-12-12",
+      "ephemeral": false,
+      "status": "active",
+      "replaced_by": null
+    },
+    {
+      "fact_id": "F005",
+      "key": "preferred_delivery",
+      "value": "giờ hành chính",
+      "tags": [
+        "delivery",
+        "order",
+        "ship",
+        "giao",
+        "đơn",
+        "ticket",
+        "vận chuyển"
+      ],
+      "source": "session-1",
+      "date": "2026-12-12",
+      "ephemeral": false,
+      "status": "active",
+      "replaced_by": null,
+      "last_confirmed_date": "2026-12-12"
+    },
+    {
+      "fact_id": "F006",
+      "key": "shoe_size",
+      "value": "EU 40",
+      "tags": [
+        "shoe",
+        "size",
+        "inventory",
+        "stock",
+        "exchange",
+        "giày",
+        "cỡ",
+        "đổi",
+        "mua"
+      ],
+      "source": "session-1",
+      "date": "2026-12-12",
+      "ephemeral": false,
+      "status": "active",
+      "replaced_by": null
+    }
+  ]
+}

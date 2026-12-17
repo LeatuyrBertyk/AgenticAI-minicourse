@@ -1,0 +1,58 @@
+{
+  "BN1024": {
+    "order_id": "BN1024",
+    "customer_name": "Nguyễn Minh Anh",
+    "phone": "0901234567",
+    "items": [
+      {"sku": "SKU-RUN-01", "name": "Stride Air Pro", "size": "EU 39", "qty": 1}
+    ],
+    "total_vnd": 2450000,
+    "status": "in_transit",
+    "carrier": "GHN",
+    "tracking_code": "GHN884120",
+    "estimated_delivery": "2026-12-14",
+    "note": "Giao giờ hành chính"
+  },
+  "BN1025": {
+    "order_id": "BN1025",
+    "customer_name": "Trần Quốc Bảo",
+    "phone": "0912345678",
+    "items": [
+      {"sku": "SKU-TRL-01", "name": "Stride Trail X", "size": "EU 42", "qty": 1}
+    ],
+    "total_vnd": 3100000,
+    "status": "delivered",
+    "carrier": "GHTK",
+    "tracking_code": "GHTK551902",
+    "delivered_at": "2026-12-08",
+    "note": "Đã ký nhận"
+  },
+  "BN1026": {
+    "order_id": "BN1026",
+    "customer_name": "Nguyễn Minh Anh",
+    "phone": "0901234567",
+    "items": [
+      {"sku": "SKU-ACC-01", "name": "Vớ chạy bộ Stride Compression", "size": "M", "qty": 2}
+    ],
+    "total_vnd": 380000,
+    "status": "packing",
+    "carrier": "GHN",
+    "tracking_code": null,
+    "estimated_delivery": "2026-12-15",
+    "note": "Đang đóng gói tại kho HCM-Q10"
+  },
+  "BN1027": {
+    "order_id": "BN1027",
+    "customer_name": "Lê Thu Hà",
+    "phone": "0987654321",
+    "items": [
+      {"sku": "SKU-RUN-02", "name": "Stride Tempo Light", "size": "EU 38", "qty": 1}
+    ],
+    "total_vnd": 1950000,
+    "status": "cancelled",
+    "carrier": null,
+    "tracking_code": null,
+    "estimated_delivery": null,
+    "note": "Khách huỷ trước khi đóng gói"
+  }
+}
