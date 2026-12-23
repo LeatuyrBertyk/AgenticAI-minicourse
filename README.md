@@ -6,6 +6,7 @@ Course materials, runnable demos, hands-on labs, interactive Streamlit stages, a
 
 ```text
 AgenticAI-minicourse/
+├── pyproject.toml
 ├── README.md
 ├── slides/                              # 5 lecture slide decks (PDF)
 │   ├── AE_CNTN_Buoi01_Nen_tang_LLM_va_Agent.pdf
@@ -22,7 +23,6 @@ AgenticAI-minicourse/
 │   └── session5/                        # LangGraph workflows, multi-agent patterns, prompt injection guard
 ├── lab/                                 # StrideVN Helpdesk Agent hands-on labs (Sessions 1–2)
 │   ├── README.md
-│   ├── requirements.txt
 │   ├── buoi1/                           # Minimal helpdesk agent (schema, tools, loop, stop conditions)
 │   ├── buoi2/                           # Memory lifecycle, context compaction, normalized tool contracts
 │   ├── data/                            # Mock orders, inventory, tickets, and persistent memory JSON files
@@ -35,6 +35,52 @@ AgenticAI-minicourse/
     ├── langchain_demo.py                # LangChain LCEL (basic chain, streaming, tool calling)
     └── langgraph_demo.py                # LangGraph stateful agent (tool loop + MemorySaver checkpointer)
 ```
+
+## Getting started
+
+Clone the repository:
+
+```bash
+git clone https://github.com/LeatuyrBertyk/AgenticAI-minicourse.git
+cd AgenticAI-minicourse
+```
+
+All packaging metadata and dependencies are managed solely in [`pyproject.toml`](pyproject.toml). Core modules require **Python 3.11+** (`openai`, `pydantic`, `langchain`, `langgraph`, and `fastmcp`).
+
+Set up a local environment with **one** of the following:
+
+<details open>
+<summary><b>pip / venv (Recommended)</b></summary>
+
+```bash
+python -m venv .venv
+source .venv/bin/activate         # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"           # Use `pip install -e .` for runtime only
+```
+
+</details>
+
+<details>
+<summary><b>uv</b></summary>
+
+```bash
+uv venv
+source .venv/bin/activate         # Windows: .venv\Scripts\activate
+uv pip install -e ".[dev]"
+```
+
+</details>
+
+<details>
+<summary><b>Conda</b></summary>
+
+```bash
+conda create -n agentic-ai-minicourse python=3.11 -y
+conda activate agentic-ai-minicourse
+pip install -e ".[dev]"
+```
+
+</details>
 
 ## API configuration (FIT-AI Gateway)
 
@@ -100,13 +146,7 @@ print(response.choices[0].message.content)
 
 ## Running the quick test scripts (`test/`)
 
-Install the required packages:
-
-```bash
-pip install openai langchain langchain-openai langchain-core langgraph
-```
-
-Run each demo from the repository root:
+With your environment activated, run each demo from the repository root:
 
 ```bash
 # 1. OpenAI SDK demo (chat completion, streaming, optional --image for vision)
@@ -138,7 +178,6 @@ See [lab/README.md](lab/README.md) for full details:
 
 ```bash
 cd lab
-pip install -r requirements.txt
 python3 -m buoi1.run_buoi1
 python3 -m buoi2.run_buoi2
 ```

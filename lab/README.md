@@ -35,7 +35,6 @@ Bộ Tool được gộp theo tác vụ (tổng cộng 5 Tool cho toàn bộ 8 t
 ```text
 lab/
 ├── README.md
-├── requirements.txt
 ├── data/
 │   ├── orders.json              # Dữ liệu giả đơn hàng (BN1024..BN1027)
 │   ├── inventory.json           # Dữ liệu giả tồn kho sản phẩm (kèm trường kỹ thuật cần lọc bỏ)
@@ -64,9 +63,9 @@ lab/
 
 ### Cấu hình môi trường
 
-```bash
-pip install -r requirements.txt
+Cài đặt dependencies từ thư mục gốc repository (`pip install -e .`, xem [`../README.md`](../README.md)) và thiết lập biến môi trường:
 
+```bash
 export OPENAI_API_KEY="<your-api-key>"
 export OPENAI_BASE_URL="https://api-fit.hcmus.edu.vn/v1"
 export OPENAI_MODEL="Qwen-27B"
